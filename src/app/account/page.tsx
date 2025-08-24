@@ -8,6 +8,16 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+    DialogClose
+} from "@/components/ui/dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { 
     Home, 
     Award, 
     Gift, 
@@ -56,8 +66,8 @@ const HistoryCard = ({ icon, title, subtitle }: { icon: React.ReactNode, title: 
     </Card>
 );
 
-const ListItem = ({ icon, title, rightContent, hasBadge }: { icon: React.ReactNode, title: string, rightContent: React.ReactNode, hasBadge?: boolean }) => (
-    <div className="flex items-center justify-between p-4 bg-card/80 rounded-lg">
+const ListItem = ({ icon, title, rightContent, hasBadge, onClick }: { icon: React.ReactNode, title: string, rightContent: React.ReactNode, hasBadge?: boolean, onClick?: () => void }) => (
+    <div className="flex items-center justify-between p-4 bg-card/80 rounded-lg" onClick={onClick}>
         <div className="flex items-center gap-3">
             {icon}
             <span className="font-medium text-sm">{title}</span>
@@ -84,6 +94,7 @@ export default function AccountPage() {
     const [nickname, setNickname] = useState("DEVIL47K");
     const [avatarUrl, setAvatarUrl] = useState("https://placehold.co/80x80.png");
     const [currentTime, setCurrentTime] = useState("");
+    const [selectedLanguage, setSelectedLanguage] = useState("en");
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
@@ -134,6 +145,18 @@ export default function AccountPage() {
         }
         router.push('/');
     };
+
+    const languages = [
+        { id: 'en', name: 'English' },
+        { id: 'hi', name: 'Hindi' },
+        { id: 'es', name: 'Spanish' },
+        { id: 'fr', name: 'French' },
+    ];
+    
+    const getLanguageName = (id: string) => {
+        return languages.find(lang => lang.id === id)?.name || 'English';
+    }
+
 
     return (
         <div className="bg-background text-foreground min-h-screen font-body pb-24">
@@ -211,16 +234,36 @@ export default function AccountPage() {
                         title="Game statistics"
                         rightContent={<ChevronRight className="h-5 w-5 text-muted-foreground" />}
                     />
-                     <ListItem 
-                        icon={<Languages className="h-5 w-5 text-primary" />} 
-                        title="Language"
-                        rightContent={
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm text-muted-foreground">English</span>
-                                <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                            </div>
-                        }
-                    />
+                    <Dialog>
+                        <DialogTrigger asChild>
+                             <ListItem 
+                                icon={<Languages className="h-5 w-5 text-primary" />} 
+                                title="Language"
+                                rightContent={
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-sm text-muted-foreground">{getLanguageName(selectedLanguage)}</span>
+                                        <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                                    </div>
+                                }
+                            />
+                        </DialogTrigger>
+                         <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Select Language</DialogTitle>
+                            </DialogHeader>
+                            <RadioGroup value={selectedLanguage} onValueChange={setSelectedLanguage} className="py-4 space-y-2">
+                               {languages.map((lang) => (
+                                    <div key={lang.id} className="flex items-center space-x-2">
+                                        <RadioGroupItem value={lang.id} id={lang.id} />
+                                        <Label htmlFor={lang.id} className="font-medium">{lang.name}</Label>
+                                    </div>
+                                ))}
+                            </RadioGroup>
+                             <DialogClose asChild>
+                                <Button type="button">Select</Button>
+                            </DialogClose>
+                        </DialogContent>
+                    </Dialog>
                 </div>
 
                 <Card className="bg-card/80">
