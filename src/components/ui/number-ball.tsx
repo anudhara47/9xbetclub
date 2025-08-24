@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button';
 interface NumberBallProps {
     number: number;
     onClick?: (number: number) => void;
+    isSelected?: boolean;
 }
 
-export const NumberBall = ({ number, onClick }: NumberBallProps) => {
+export const NumberBall = ({ number, onClick, isSelected = false }: NumberBallProps) => {
     
     const getColor = () => {
         if ([0, 5].includes(number)) return 'from-red-500 to-violet-500';
@@ -37,7 +38,7 @@ export const NumberBall = ({ number, onClick }: NumberBallProps) => {
     return (
         <Button 
             variant="secondary"
-            className="w-14 h-14 rounded-full p-0 relative overflow-hidden border-2 border-background/50 shadow-lg"
+            className={`w-14 h-14 rounded-full p-0 relative overflow-hidden border-2 shadow-lg transition-all duration-200 ${isSelected ? 'ring-2 ring-offset-2 ring-yellow-400 border-yellow-400' : 'border-background/50'}`}
             onClick={() => onClick?.(number)}
         >
             <div className={`absolute inset-0 bg-gradient-to-b ${getColor()}`}></div>

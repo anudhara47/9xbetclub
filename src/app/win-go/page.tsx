@@ -5,14 +5,6 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { 
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogFooter,
-    DialogClose
-} from "@/components/ui/dialog";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast";
@@ -52,8 +44,7 @@ export default function WinGoPage() {
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [selectedGameMode, setSelectedGameMode] = useState('30s');
     const [previousResults, setPreviousResults] = useState([6, 9, 8, 4, 4]);
-    const [isBetModalOpen, setIsBetModalOpen] = useState(false);
-    const [currentBet, setCurrentBet] = useState<{type: BetType | null, value: BetValue | null}>({ type: null, value: null });
+    const [selectedBet, setSelectedBet] = useState<{type: BetType | null, value: BetValue | null}>({ type: null, value: null });
     const [betAmount, setBetAmount] = useState(10);
     const [placedBets, setPlacedBets] = useState<Bet[]>([]);
     const [isAwaitingResult, setIsAwaitingResult] = useState(false);
@@ -85,33 +76,35 @@ export default function WinGoPage() {
         }, 1500);
     };
     
-    const openBetModal = (type: BetType, value: BetValue) => {
+    const handleSelectBet = (type: BetType, value: BetValue) => {
         if (isAwaitingResult) {
             toast({ variant: 'destructive', title: "Betting is locked", description: "Please wait for the current round to end."});
             return;
         }
-        setCurrentBet({ type, value });
-        setIsBetModalOpen(true);
+        setSelectedBet({ type, value });
     }
     
     const handlePlaceBet = () => {
-        if (!currentBet.type || currentBet.value === null) return;
+        if (!selectedBet.type || selectedBet.value === null) {
+            toast({ variant: "destructive", title: "No Bet Selected", description: "Please select a color, number, or size to bet on." });
+            return;
+        }
 
         if (balance < betAmount) {
             toast({ variant: "destructive", title: "Insufficient Balance", description: "You do not have enough funds to place this bet." });
             return;
         }
 
-        const newBet: Bet = { type: currentBet.type, value: currentBet.value, amount: betAmount };
+        const newBet: Bet = { type: selectedBet.type, value: selectedBet.value, amount: betAmount };
         setPlacedBets(prev => [...prev, newBet]);
         setBalance(prev => prev - betAmount);
         
         toast({
           title: "Bet Placed Successfully",
-          description: `You bet ₹${betAmount} on ${currentBet.value}.`,
+          description: `You bet ₹${betAmount} on ${selectedBet.value}.`,
         });
 
-        setIsBetModalOpen(false);
+        setSelectedBet({ type: null, value: null });
         setBetAmount(10);
     };
 
@@ -190,16 +183,6 @@ export default function WinGoPage() {
         return '';
     };
 
-    const getModalTitle = () => {
-        if (!currentBet.type) return "Place Bet";
-        switch (currentBet.type) {
-            case 'color': return `Bet on ${currentBet.value}`;
-            case 'number': return `Bet on Number ${currentBet.value}`;
-            case 'size': return `Bet on ${currentBet.value}`;
-            default: return "Place Bet";
-        }
-    }
-    
     const getTimerDuration = () => {
         switch(selectedGameMode) {
             case '1m': return 60;
@@ -212,6 +195,10 @@ export default function WinGoPage() {
     };
     
     const timerKey = `${selectedGameMode}-${previousResults.join('-')}`;
+    
+    const isBetSelected = (type: BetType, value: BetValue) => {
+        return selectedBet.type === type && selectedBet.value === value;
+    }
 
     return (
         <div className="bg-gradient-to-b from-destructive/10 via-background to-background text-foreground min-h-screen font-body">
@@ -307,57 +294,46 @@ export default function WinGoPage() {
                 </Card>
 
                 <div className="grid grid-cols-3 gap-3">
-                    <Button onClick={() => openBetModal('color', 'Green')} className="h-12 text-lg font-bold bg-green-500 hover:bg-green-600 text-white shadow-lg">Green</Button>
-                    <Button onClick={() => openBetModal('color', 'Violet')} className="h-12 text-lg font-bold bg-violet-500 hover:bg-violet-600 text-white shadow-lg">Violet</Button>
-                    <Button onClick={() => openBetModal('color', 'Red')} className="h-12 text-lg font-bold bg-red-500 hover:bg-red-600 text-white shadow-lg">Red</Button>
+                    <Button onClick={() => handleSelectBet('color', 'Green')} className={`h-12 text-lg font-bold bg-green-500 hover:bg-green-600 text-white shadow-lg ${isBetSelected('color', 'Green') ? 'ring-2 ring-offset-2 ring-yellow-400' : ''}`}>Green</Button>
+                    <Button onClick={() => handleSelectBet('color', 'Violet')} className={`h-12 text-lg font-bold bg-violet-500 hover:bg-violet-600 text-white shadow-lg ${isBetSelected('color', 'Violet') ? 'ring-2 ring-offset-2 ring-yellow-400' : ''}`}>Violet</Button>
+                    <Button onClick={() => handleSelectBet('color', 'Red')} className={`h-12 text-lg font-bold bg-red-500 hover:bg-red-600 text-white shadow-lg ${isBetSelected('color', 'Red') ? 'ring-2 ring-offset-2 ring-yellow-400' : ''}`}>Red</Button>
                 </div>
                 
                  <div className="grid grid-cols-5 gap-3">
                     {[...Array(10).keys()].map(num => (
-                        <NumberBall key={num} number={num} onClick={() => openBetModal('number', num)} />
+                        <NumberBall key={num} number={num} onClick={() => handleSelectBet('number', num)} isSelected={isBetSelected('number', num)} />
                     ))}
                 </div>
                 
                 <div className="grid grid-cols-2 gap-3">
-                    <Button onClick={() => openBetModal('size', 'Big')} className="h-12 text-lg font-bold bg-orange-500 hover:bg-orange-600 rounded-full shadow-lg text-white">Big</Button>
-                    <Button onClick={() => openBetModal('size', 'Small')} className="h-12 text-lg font-bold bg-blue-500 hover:bg-blue-600 rounded-full shadow-lg text-white">Small</Button>
+                    <Button onClick={() => handleSelectBet('size', 'Big')} className={`h-12 text-lg font-bold bg-orange-500 hover:bg-orange-600 rounded-full shadow-lg text-white ${isBetSelected('size', 'Big') ? 'ring-2 ring-offset-2 ring-yellow-400' : ''}`}>Big</Button>
+                    <Button onClick={() => handleSelectBet('size', 'Small')} className={`h-12 text-lg font-bold bg-blue-500 hover:bg-blue-600 rounded-full shadow-lg text-white ${isBetSelected('size', 'Small') ? 'ring-2 ring-offset-2 ring-yellow-400' : ''}`}>Small</Button>
                 </div>
                 
-                <Button onClick={() => setIsBetModalOpen(true)} className="w-full h-14 text-lg font-bold bg-destructive/80">Place Bet</Button>
-
-                <Dialog open={isBetModalOpen} onOpenChange={setIsBetModalOpen}>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>{getModalTitle()}</DialogTitle>
-                        </DialogHeader>
-                        <div className="py-4 space-y-4">
-                            <Label htmlFor="betAmount">Bet Amount</Label>
-                            <Input id="betAmount" type="number" value={betAmount} onChange={(e) => setBetAmount(Number(e.target.value))} />
-                            <div className="grid grid-cols-6 gap-2">
-                                {multipliers.map(m => (
-                                    <Button 
-                                        key={m.value}
-                                        variant="outline"
-                                        onClick={() => setBetAmount(prev => prev * m.value)}
-                                    >
-                                        {m.label}
-                                    </Button>
-                                ))}
-                            </div>
+                <Card className="bg-card/80">
+                    <CardContent className="p-4 space-y-4">
+                        <div>
+                            <Label htmlFor="betAmount" className="text-muted-foreground">Bet Amount</Label>
+                            <Input id="betAmount" type="number" value={betAmount} onChange={(e) => setBetAmount(Number(e.target.value))} className="mt-1 h-12 text-lg"/>
                         </div>
-                        <DialogFooter>
-                            <DialogClose asChild>
-                                <Button type="button" variant="secondary">Cancel</Button>
-                            </DialogClose>
-                            <Button onClick={handlePlaceBet}>Place Bet</Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
+                        <div className="grid grid-cols-6 gap-2">
+                            {multipliers.map(m => (
+                                <Button 
+                                    key={m.value}
+                                    variant="outline"
+                                    className="bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/20"
+                                    onClick={() => setBetAmount(prev => prev * m.value)}
+                                >
+                                    {m.label}
+                                </Button>
+                            ))}
+                        </div>
+                        <Button onClick={handlePlaceBet} className="w-full h-14 text-lg font-bold bg-destructive/80">Place Bet</Button>
+                    </CardContent>
+                </Card>
 
                  <div className="h-20"></div>
             </main>
         </div>
     );
 }
-
-    
