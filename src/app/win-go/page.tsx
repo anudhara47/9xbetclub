@@ -416,7 +416,7 @@ export default function WinGoPage() {
                                 </div>
                                 {gameHistory.map(result => (
                                     <div key={result.period} className="grid grid-cols-3 text-center text-sm items-center py-2 border-b border-border/50">
-                                        <span>...{result.period.slice(-4)}</span>
+                                        <span className="text-xs">{result.period}</span>
                                         <span className="flex justify-center items-center">
                                             <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-xs ${getNumberColor(result.winningNumber) === 'Violet' ? 'bg-violet-500' : getNumberColor(result.winningNumber) === 'Red' ? 'bg-red-500' : 'bg-green-500'}`}>
                                                 {result.winningNumber}
@@ -444,7 +444,7 @@ export default function WinGoPage() {
                                 </div>
                                 {betHistory.length > 0 ? betHistory.map((bet, i) => (
                                      <div key={i} className="grid grid-cols-5 text-center text-xs items-center py-2 border-b border-border/50">
-                                        <span>...{bet.period.slice(-4)}</span>
+                                        <span className="text-xs">{bet.period}</span>
                                         <span className={`font-bold ${typeof bet.value === 'string' ? (bet.value === 'Green' ? 'text-green-500' : bet.value === 'Red' ? 'text-red-500' : 'text-violet-500') : 'text-foreground'}`}>{bet.value}</span>
                                         <span>₹{bet.amount.toFixed(2)}</span>
                                         <span className={`font-semibold ${bet.status === 'Win' ? 'text-green-500' : bet.status === 'Loss' ? 'text-red-500' : 'text-muted-foreground'}`}>
@@ -469,3 +469,5 @@ export default function WinGoPage() {
         </div>
     );
 }
+
+    
