@@ -150,14 +150,6 @@ export default function Dashboard() {
         };
     }, []);
 
-
-    const handleLogout = () => {
-        if (typeof window !== 'undefined') {
-            localStorage.removeItem('authToken');
-        }
-        router.push('/');
-    };
-    
     const [podium, list] = [leaderboard.slice(0, 3), leaderboard.slice(3)];
 
 
@@ -170,7 +162,6 @@ export default function Dashboard() {
                         <Button variant="ghost" size="icon">
                             <Download className="h-5 w-5" />
                         </Button>
-                        <Button onClick={handleLogout} variant="destructive" size="sm">Log Out</Button>
                     </div>
                 </div>
 
@@ -354,6 +345,8 @@ export default function Dashboard() {
         </div>
     );
 }
+
+    
 
     
 
