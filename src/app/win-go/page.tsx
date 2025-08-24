@@ -474,9 +474,12 @@ export default function WinGoPage() {
                                             </div>
                                         </span>
                                         <div className="flex justify-center items-center gap-1">
-                                            {getNumberDisplayProperties(result.winningNumber).map(prop => (
-                                                 <span key={prop} className={`px-1.5 py-0.5 rounded-full text-xs text-white ${prop === 'Big' ? 'bg-orange-500' : prop === 'Small' ? 'bg-blue-500' : prop === 'Red' ? 'bg-red-500' : prop === 'Green' ? 'bg-green-500' : 'bg-violet-500'}`}>{prop}</span>
-                                            ))}
+                                            {getNumberDisplayProperties(result.winningNumber).map(prop => {
+                                                if (prop === 'Big' || prop === 'Small') {
+                                                    return <span key={prop} className={`px-1.5 py-0.5 rounded-full text-xs text-white ${prop === 'Big' ? 'bg-orange-500' : 'bg-blue-500'}`}>{prop}</span>
+                                                }
+                                                return <div key={prop} className={`w-2.5 h-2.5 rounded-full ${prop === 'Red' ? 'bg-red-500' : prop === 'Green' ? 'bg-green-500' : 'bg-violet-500'}`}></div>
+                                            })}
                                         </div>
                                     </div>
                                 ))}
