@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeftRight, ChevronLeft, ChevronRight, Crown, Download, Flame, Gamepad2, Gift, Home, Clapperboard, Fish, DollarSign, User, Award, RefreshCw, Star, Trophy, BarChart2 } from 'lucide-react';
+import { ArrowLeftRight, ChevronLeft, ChevronRight, Crown, Download, Flame, Gamepad2, Gift, Home, Clapperboard, Fish, DollarSign, User, Award, RefreshCw, Star, Trophy, BarChart2, MessageCircle, Dot } from 'lucide-react';
 
 const GameCard = ({ imageUrl, title, subtext, dataAiHint }: { imageUrl: string, title: string, subtext: string, dataAiHint: string }) => (
     <Card className="overflow-hidden border-2 border-primary/20 bg-card/80">
@@ -203,10 +203,46 @@ export default function Dashboard() {
                                 </CardContent>
                             </Card>
                         </div>
+                        
+                        <div className="mt-8">
+                            <Card className="bg-card/80 border-primary/20">
+                                <CardContent className="p-4 text-sm text-muted-foreground">
+                                    <div className="flex justify-center mb-4">
+                                        <div className="flex items-center justify-center h-12 w-12 rounded-full border-2 border-destructive text-destructive font-bold text-lg">
+                                            +18
+                                        </div>
+                                    </div>
+                                    <ul className="space-y-3">
+                                        <li className="flex items-start">
+                                            <Dot className="h-5 w-5 mr-1 text-primary flex-shrink-0" />
+                                            <span>The platform advocates fairness, justice, and openness. We mainly operate fair lottery, blockchain games, live casinos, and slot machine games.</span>
+                                        </li>
+                                        <li className="flex items-start">
+                                            <Dot className="h-5 w-5 mr-1 text-primary flex-shrink-0" />
+                                            <span>91club works with more than 10,000 online live game dealers and slot games, all of which are verified fair games.</span>
+                                        </li>
+                                        <li className="flex items-start">
+                                            <Dot className="h-5 w-5 mr-1 text-primary flex-shrink-0" />
+                                            <span>91club supports fast deposit and withdrawal, and look forward to your joining. Gambling can be addictive, please play rationally. 91club only accepts users over the age of 18.</span>
+                                        </li>
+                                    </ul>
+                                </CardContent>
+                            </Card>
+                            <Button className="w-full mt-4 bg-destructive hover:bg-destructive/90 text-destructive-foreground font-bold text-lg h-12">
+                                <Image src="https://placehold.co/24x24.png" width={24} height={24} alt="91club logo" className="mr-2" data-ai-hint="red square logo" />
+                                Add to Desktop
+                            </Button>
+                        </div>
 
                     </TabsContent>
                 </Tabs>
             </main>
+
+            <div className="fixed bottom-24 right-4 z-20">
+                <Button variant="destructive" size="icon" className="rounded-full h-12 w-12 shadow-lg">
+                    <MessageCircle className="h-6 w-6" />
+                </Button>
+            </div>
 
             <footer className="fixed bottom-0 left-0 right-0 bg-card border-t border-primary/20 shadow-lg p-2 z-20">
                 <div className="flex justify-around items-center">
@@ -234,3 +270,4 @@ export default function Dashboard() {
             </footer>
         </div>
     );
+}
