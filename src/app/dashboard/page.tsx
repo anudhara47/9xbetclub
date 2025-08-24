@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeftRight, ChevronLeft, ChevronRight, Crown, Download, Flame, Gamepad2, Gift, Home, Clapperboard, Fish, DollarSign, User, Award, RefreshCw, Star, Trophy } from 'lucide-react';
+import { ArrowLeftRight, ChevronLeft, ChevronRight, Crown, Download, Flame, Gamepad2, Gift, Home, Clapperboard, Fish, DollarSign, User, Award, RefreshCw, Star, Trophy, BarChart2 } from 'lucide-react';
 
 const GameCard = ({ imageUrl, title, subtext, dataAiHint }: { imageUrl: string, title: string, subtext: string, dataAiHint: string }) => (
     <Card className="overflow-hidden border-2 border-primary/20 bg-card/80">
@@ -37,6 +37,28 @@ const WinningRow = ({ game, user, amount }: { game: string, user: string, amount
         <span className="text-sm font-semibold text-primary">₹{amount}</span>
     </div>
 );
+
+const LeaderboardListItem = ({ rank, avatar, user, amount }: { rank: number; avatar: string; user: string; amount: string }) => (
+    <div className="flex items-center justify-between py-3 px-4">
+        <div className="flex items-center">
+            <span className="text-lg font-bold w-8 text-center">{rank}</span>
+            <Image src={avatar} alt="user avatar" width={40} height={40} className="rounded-full mr-3" data-ai-hint="person" />
+            <span className="text-sm font-semibold">{user}</span>
+        </div>
+        <span className="text-sm font-bold text-primary">₹{amount}</span>
+    </div>
+);
+
+const PodiumItem = ({ rank, avatar, user, amount, bgColor, textColor, crown }: { rank: number; avatar: string; user: string; amount: string; bgColor: string; textColor: string; crown?: boolean }) => (
+    <div className={`flex flex-col items-center p-3 rounded-xl shadow-lg relative ${bgColor}`}>
+        {crown && <Crown className="absolute -top-3 text-yellow-400 h-6 w-6" />}
+        <Image src={avatar} alt="user avatar" width={64} height={64} className="rounded-full border-4 border-white mb-2" data-ai-hint="woman" />
+        <span className="text-2xl font-black" style={{ color: textColor }}>{rank}</span>
+        <p className={`font-bold ${textColor}`}>{user}</p>
+        <p className="text-xs font-semibold" style={{ color: textColor }}>₹{amount}</p>
+    </div>
+);
+
 
 export default function Dashboard() {
     const router = useRouter();
@@ -153,6 +175,35 @@ export default function Dashboard() {
                                 </CardContent>
                             </Card>
                         </div>
+                        
+                        <div className="mt-8">
+                            <h2 className="text-lg font-semibold flex items-center mb-4"><BarChart2 className="mr-2 h-5 w-5 text-primary" /> Today's earnings chart</h2>
+                            <Card className="bg-card/80 border-primary/20">
+                                <CardContent className="p-4">
+                                    <div className="grid grid-cols-3 items-end gap-2 mb-4">
+                                        <div className="order-2">
+                                            <PodiumItem rank={2} avatar="https://placehold.co/128x128.png" user="Mem***UDY" amount="9,130,020.80" bgColor="bg-orange-400/20" textColor="text-orange-400" />
+                                        </div>
+                                        <div className="order-1">
+                                            <PodiumItem rank={1} avatar="https://placehold.co/128x128.png" user="Mem***6YM" amount="33,635,181.72" bgColor="bg-pink-500/20" textColor="text-pink-500" crown />
+                                        </div>
+                                        <div className="order-3">
+                                            <PodiumItem rank={3} avatar="https://placehold.co/128x128.png" user="Mem***OPN" amount="8,450,140.16" bgColor="bg-yellow-400/20" textColor="text-yellow-400" />
+                                        </div>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <LeaderboardListItem rank={4} avatar="https://placehold.co/80x80.png" user="Mem***OUI" amount="7,556,330.00" />
+                                        <LeaderboardListItem rank={5} avatar="https://placehold.co/80x80.png" user="Mem***FCQ" amount="4,220,070.00" />
+                                        <LeaderboardListItem rank={6} avatar="https://placehold.co/80x80.png" user="Mem***AN5" amount="3,384,363.20" />
+                                        <LeaderboardListItem rank={7} avatar="https://placehold.co/80x80.png" user="Mem***PZV" amount="2,842,000.00" />
+                                        <LeaderboardListItem rank={8} avatar="https://placehold.co/80x80.png" user="Mem***VM4" amount="2,152,688.00" />
+                                        <LeaderboardListItem rank={9} avatar="https://placehold.co/80x80.png" user="AVA****TAR" amount="1,823,933.01" />
+                                        <LeaderboardListItem rank={10} avatar="https://placehold.co/80x80.png" user="Mem***..." amount="1,74.00" />
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </div>
+
                     </TabsContent>
                 </Tabs>
             </main>
@@ -183,4 +234,3 @@ export default function Dashboard() {
             </footer>
         </div>
     );
-}
