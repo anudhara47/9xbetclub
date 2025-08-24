@@ -124,12 +124,10 @@ export default function WalletPage() {
                         <Award className="h-6 w-6" />
                         <span className="text-xs mt-1">Activity</span>
                     </Button>
-                    <div className="flex flex-col items-center">
-                         <div className="relative">
-                            <Image src="https://placehold.co/80x80.png" width={72} height={72} alt="special offer" className="-mt-8" data-ai-hint="spinning wheel" />
-                        </div>
-                        <span className="text-xs text-muted-foreground -mt-2">Get ₹500</span>
-                    </div>
+                     <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground">
+                        <Gift className="h-6 w-6" />
+                        <span className="text-xs mt-1">Gifts</span>
+                    </Button>
                     <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground">
                         <DollarSign className="h-6 w-6" />
                         <span className="text-xs mt-1">Promotion</span>
