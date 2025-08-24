@@ -391,7 +391,8 @@ export default function WinGoPage() {
                              <CountdownTimer 
                                 key={timerKey}
                                 initialSeconds={getTimerDuration()} 
-                                onEnd={handleTimerEnd} 
+                                onEnd={handleTimerEnd}
+                                isAwaitingResult={isAwaitingResult}
                             />
                              <p className="text-sm font-mono mt-1">{period}</p>
                         </div>

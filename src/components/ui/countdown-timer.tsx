@@ -1,32 +1,52 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 interface CountdownTimerProps {
   initialSeconds: number;
   onEnd: () => void;
+  isAwaitingResult: boolean;
 }
 
-export const CountdownTimer = ({ initialSeconds, onEnd }: CountdownTimerProps) => {
+export const CountdownTimer = ({ initialSeconds, onEnd, isAwaitingResult }: CountdownTimerProps) => {
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    if (secondsLeft <= 0) {
-      onEnd();
+    // Reset the timer when the key changes (new round starts)
+    // or when we are no longer awaiting a result.
+    if (!isAwaitingResult) {
       setSecondsLeft(initialSeconds);
+    }
+  }, [initialSeconds, isAwaitingResult]);
+
+  useEffect(() => {
+    if (isAwaitingResult || secondsLeft <= 0) {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+      if (secondsLeft <= 0 && !isAwaitingResult) {
+        onEnd();
+      }
       return;
     }
 
-    const intervalId = setInterval(() => {
-      setSecondsLeft(secondsLeft - 1);
+    intervalRef.current = setInterval(() => {
+      setSecondsLeft((prevSeconds) => prevSeconds - 1);
     }, 1000);
 
-    return () => clearInterval(intervalId);
-  }, [secondsLeft, onEnd, initialSeconds]);
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [secondsLeft, onEnd, isAwaitingResult]);
 
-  const minutes = Math.floor(secondsLeft / 60);
-  const seconds = secondsLeft % 60;
+
+  const displayTime = isAwaitingResult ? 0 : secondsLeft;
+  const minutes = Math.floor(displayTime / 60);
+  const seconds = displayTime % 60;
   
   const formatTime = (time: number) => time.toString().padStart(2, '0');
 
