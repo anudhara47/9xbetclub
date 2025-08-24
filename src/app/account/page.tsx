@@ -88,24 +88,91 @@ const ServiceCenterItem = ({ icon, text, onClick }: { icon: React.ReactNode, tex
     </div>
 );
 
+const translations = {
+    en: {
+        totalBalance: 'Total balance',
+        enterWallet: 'Enter wallet',
+        deposit: 'Deposit',
+        withdraw: 'Withdraw',
+        vip: 'VIP',
+        gameHistory: 'Game History',
+        myGameHistory: 'My game history',
+        transaction: 'Transaction',
+        myTransactionHistory: 'My transaction history',
+        depositHistory: 'Deposit',
+        myDepositHistory: 'My deposit history',
+        withdrawHistory: 'Withdraw',
+        myWithdrawHistory: 'My withdraw history',
+        notification: 'Notification',
+        gifts: 'Gifts',
+        gameStatistics: 'Game statistics',
+        language: 'Language',
+        serviceCenter: 'Service center',
+        settings: 'Settings',
+        feedback: 'Feedback',
+        announcement: 'Announcement',
+        customerService: 'Customer Service',
+        beginnersGuide: "Beginner's Guide",
+        aboutUs: 'About us',
+        logout: 'Log out',
+        home: 'Home',
+        activity: 'Activity',
+        promotion: 'Promotion',
+        account: 'Account',
+        arWallet: 'ARWallet',
+    },
+    hi: {
+        totalBalance: 'कुल शेष',
+        enterWallet: 'वॉलेट दर्ज करें',
+        deposit: 'जमा',
+        withdraw: 'निकालना',
+        vip: 'वीआईपी',
+        gameHistory: 'खेल इतिहास',
+        myGameHistory: 'मेरा खेल इतिहास',
+        transaction: 'लेन-देन',
+        myTransactionHistory: 'मेरा लेन-देन इतिहास',
+        depositHistory: 'जमा इतिहास',
+        myDepositHistory: 'मेरा जमा इतिहास',
+        withdrawHistory: 'निकासी इतिहास',
+        myWithdrawHistory: 'मेरी निकासी का इतिहास',
+        notification: 'अधिसूचना',
+        gifts: 'उपहार',
+        gameStatistics: 'खेल आँकड़े',
+        language: 'भाषा',
+        serviceCenter: 'सेवा केंद्र',
+        settings: 'समायोजन',
+        feedback: 'प्रतिक्रिया',
+        announcement: 'घोषणा',
+        customerService: 'ग्राहक सेवा',
+        beginnersGuide: 'शुरुआती के लिए गाइड',
+        aboutUs: 'हमारे बारे में',
+        logout: 'लॉग आउट',
+        home: 'होम',
+        activity: 'गतिविधि',
+        promotion: 'प्रचार',
+        account: 'अकाउंट',
+        arWallet: 'एआरवॉलेट',
+    },
+};
 
 export default function AccountPage() {
     const router = useRouter();
     const [nickname, setNickname] = useState("DEVIL47K");
     const [avatarUrl, setAvatarUrl] = useState("https://placehold.co/80x80.png");
     const [currentTime, setCurrentTime] = useState("");
-    const [selectedLanguage, setSelectedLanguage] = useState("en");
+    const [selectedLanguage, setSelectedLanguage] = useState<'en' | 'hi'>("en");
+
+    const t = translations[selectedLanguage];
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
             const storedNickname = localStorage.getItem('nickname');
             const storedAvatar = localStorage.getItem('avatarUrl');
-            if (storedNickname) {
-                setNickname(storedNickname);
-            }
-            if (storedAvatar) {
-                setAvatarUrl(storedAvatar);
-            }
+            const storedLang = localStorage.getItem('language') as 'en' | 'hi' | null;
+
+            if (storedNickname) setNickname(storedNickname);
+            if (storedAvatar) setAvatarUrl(storedAvatar);
+            if (storedLang && (storedLang === 'en' || storedLang === 'hi')) setSelectedLanguage(storedLang);
         }
 
         const timer = setInterval(() => {
@@ -139,6 +206,15 @@ export default function AccountPage() {
         return () => clearInterval(timer);
     }, []);
 
+    const handleLanguageChange = (langId: string) => {
+        if (langId === 'en' || langId === 'hi') {
+            setSelectedLanguage(langId);
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('language', langId);
+            }
+        }
+    };
+
     const handleLogout = () => {
         if (typeof window !== 'undefined') {
             localStorage.removeItem('authToken');
@@ -149,8 +225,6 @@ export default function AccountPage() {
     const languages = [
         { id: 'en', name: 'English' },
         { id: 'hi', name: 'Hindi' },
-        { id: 'es', name: 'Spanish' },
-        { id: 'fr', name: 'French' },
     ];
     
     const getLanguageName = (id: string) => {
@@ -193,52 +267,52 @@ export default function AccountPage() {
                     <CardContent className="p-4">
                         <div className="flex justify-between items-center">
                             <div>
-                                <p className="text-sm opacity-90">Total balance</p>
+                                <p className="text-sm opacity-90">{t.totalBalance}</p>
                                 <p className="text-2xl font-bold flex items-center gap-2">
                                     ₹267.97
                                     <RefreshCw className="h-4 w-4 cursor-pointer" />
                                 </p>
                             </div>
-                            <Button variant="secondary" className="bg-white/90 text-destructive hover:bg-white rounded-full" onClick={() => router.push('/wallet')}>Enter wallet</Button>
+                            <Button variant="secondary" className="bg-white/90 text-destructive hover:bg-white rounded-full" onClick={() => router.push('/wallet')}>{t.enterWallet}</Button>
                         </div>
                         <div className="grid grid-cols-4 gap-4 text-center mt-4">
-                            <IconCard icon={<Wallet className="h-6 w-6 text-white/90"/>} text="ARWallet" />
-                            <IconCard icon={<ArrowDownToLine className="h-6 w-6 text-white/90"/>} text="Deposit" />
-                            <IconCard icon={<ArrowUpFromLine className="h-6 w-6 text-white/90"/>} text="Withdraw" />
-                            <IconCard icon={<Crown className="h-6 w-6 text-white/90"/>} text="VIP" />
+                            <IconCard icon={<Wallet className="h-6 w-6 text-white/90"/>} text={t.arWallet} />
+                            <IconCard icon={<ArrowDownToLine className="h-6 w-6 text-white/90"/>} text={t.deposit} />
+                            <IconCard icon={<ArrowUpFromLine className="h-6 w-6 text-white/90"/>} text={t.withdraw} />
+                            <IconCard icon={<Crown className="h-6 w-6 text-white/90"/>} text={t.vip} />
                         </div>
                     </CardContent>
                 </Card>
 
                 <div className="grid grid-cols-2 gap-4">
-                    <HistoryCard icon={<History className="h-6 w-6 text-primary"/>} title="Game History" subtitle="My game history" />
-                    <HistoryCard icon={<ListCollapse className="h-6 w-6 text-primary"/>} title="Transaction" subtitle="My transaction history" />
-                    <HistoryCard icon={<Landmark className="h-6 w-6 text-primary"/>} title="Deposit" subtitle="My deposit history" />
-                    <HistoryCard icon={<Wallet className="h-6 w-6 text-primary"/>} title="Withdraw" subtitle="My withdraw history" />
+                    <HistoryCard icon={<History className="h-6 w-6 text-primary"/>} title={t.gameHistory} subtitle={t.myGameHistory} />
+                    <HistoryCard icon={<ListCollapse className="h-6 w-6 text-primary"/>} title={t.transaction} subtitle={t.myTransactionHistory} />
+                    <HistoryCard icon={<Landmark className="h-6 w-6 text-primary"/>} title={t.depositHistory} subtitle={t.myDepositHistory} />
+                    <HistoryCard icon={<Wallet className="h-6 w-6 text-primary"/>} title={t.withdrawHistory} subtitle={t.myWithdrawHistory} />
                 </div>
                 
                 <div className="space-y-3">
                     <ListItem 
                         icon={<Bell className="h-5 w-5 text-primary" />} 
-                        title="Notification"
+                        title={t.notification}
                         rightContent={<ChevronRight className="h-5 w-5 text-muted-foreground" />}
                         hasBadge={true}
                     />
                     <ListItem 
                         icon={<Gift className="h-5 w-5 text-primary" />} 
-                        title="Gifts"
+                        title={t.gifts}
                         rightContent={<ChevronRight className="h-5 w-5 text-muted-foreground" />}
                     />
                      <ListItem 
                         icon={<BarChart3 className="h-5 w-5 text-primary" />} 
-                        title="Game statistics"
+                        title={t.gameStatistics}
                         rightContent={<ChevronRight className="h-5 w-5 text-muted-foreground" />}
                     />
                     <Dialog>
                         <DialogTrigger asChild>
                              <ListItem 
                                 icon={<Languages className="h-5 w-5 text-primary" />} 
-                                title="Language"
+                                title={t.language}
                                 rightContent={
                                     <div className="flex items-center gap-2">
                                         <span className="text-sm text-muted-foreground">{getLanguageName(selectedLanguage)}</span>
@@ -251,7 +325,7 @@ export default function AccountPage() {
                             <DialogHeader>
                                 <DialogTitle>Select Language</DialogTitle>
                             </DialogHeader>
-                            <RadioGroup value={selectedLanguage} onValueChange={setSelectedLanguage} className="py-4 space-y-2">
+                            <RadioGroup value={selectedLanguage} onValueChange={handleLanguageChange} className="py-4 space-y-2">
                                {languages.map((lang) => (
                                     <div key={lang.id} className="flex items-center space-x-2">
                                         <RadioGroupItem value={lang.id} id={lang.id} />
@@ -268,21 +342,21 @@ export default function AccountPage() {
 
                 <Card className="bg-card/80">
                     <CardHeader>
-                        <CardTitle className="text-base font-semibold">Service center</CardTitle>
+                        <CardTitle className="text-base font-semibold">{t.serviceCenter}</CardTitle>
                     </CardHeader>
                     <CardContent className="grid grid-cols-3 gap-y-6 gap-x-4 p-4 pt-0">
-                        <ServiceCenterItem icon={<Settings className="h-6 w-6" />} text="Settings" onClick={() => router.push('/settings')} />
-                        <ServiceCenterItem icon={<FileText className="h-6 w-6" />} text="Feedback" />
-                        <ServiceCenterItem icon={<Megaphone className="h-6 w-6" />} text="Announcement" />
-                        <ServiceCenterItem icon={<Smile className="h-6 w-6" />} text="Customer Service" />
-                        <ServiceCenterItem icon={<BookOpen className="h-6 w-6" />} text="Beginner's Guide" />
-                        <ServiceCenterItem icon={<Info className="h-6 w-6" />} text="About us" />
+                        <ServiceCenterItem icon={<Settings className="h-6 w-6" />} text={t.settings} onClick={() => router.push('/settings')} />
+                        <ServiceCenterItem icon={<FileText className="h-6 w-6" />} text={t.feedback} />
+                        <ServiceCenterItem icon={<Megaphone className="h-6 w-6" />} text={t.announcement} />
+                        <ServiceCenterItem icon={<Smile className="h-6 w-6" />} text={t.customerService} />
+                        <ServiceCenterItem icon={<BookOpen className="h-6 w-6" />} text={t.beginnersGuide} />
+                        <ServiceCenterItem icon={<Info className="h-6 w-6" />} text={t.aboutUs} />
                     </CardContent>
                 </Card>
 
                 <Button variant="outline" className="w-full bg-card/80 border-primary/20" onClick={handleLogout}>
                     <LogOut className="h-5 w-5 mr-2" />
-                    Log out
+                    {t.logout}
                 </Button>
                 
                  <div className="fixed bottom-24 right-4 z-20">
@@ -296,23 +370,23 @@ export default function AccountPage() {
                 <div className="flex justify-around items-center">
                     <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground" onClick={() => router.push('/dashboard')}>
                         <Home className="h-6 w-6" />
-                        <span className="text-xs mt-1">Home</span>
+                        <span className="text-xs mt-1">{t.home}</span>
                     </Button>
                     <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground">
                         <Award className="h-6 w-6" />
-                        <span className="text-xs mt-1">Activity</span>
+                        <span className="text-xs mt-1">{t.activity}</span>
                     </Button>
                     <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground">
                         <Gift className="h-6 w-6" />
-                        <span className="text-xs mt-1">Gifts</span>
+                        <span className="text-xs mt-1">{t.gifts}</span>
                     </Button>
                     <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground">
                         <DollarSign className="h-6 w-6" />
-                        <span className="text-xs mt-1">Promotion</span>
+                        <span className="text-xs mt-1">{t.promotion}</span>
                     </Button>
                     <Button variant="ghost" className="flex flex-col h-auto items-center text-primary" onClick={() => router.push('/account')}>
                         <User className="h-6 w-6" />
-                        <span className="text-xs mt-1">Account</span>
+                        <span className="text-xs mt-1">{t.account}</span>
                     </Button>
                 </div>
             </footer>
