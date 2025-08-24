@@ -2,20 +2,20 @@
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
+import { Loader2 } from 'lucide-react';
 
 interface CountdownTimerProps {
   initialSeconds: number;
   onEnd: () => void;
+  onTick?: (secondsLeft: number) => void;
   isAwaitingResult: boolean;
 }
 
-export const CountdownTimer = ({ initialSeconds, onEnd, isAwaitingResult }: CountdownTimerProps) => {
+export const CountdownTimer = ({ initialSeconds, onEnd, onTick, isAwaitingResult }: CountdownTimerProps) => {
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    // Reset the timer when the key changes (new round starts)
-    // or when we are no longer awaiting a result.
     if (!isAwaitingResult) {
       setSecondsLeft(initialSeconds);
     }
@@ -33,7 +33,13 @@ export const CountdownTimer = ({ initialSeconds, onEnd, isAwaitingResult }: Coun
     }
 
     intervalRef.current = setInterval(() => {
-      setSecondsLeft((prevSeconds) => prevSeconds - 1);
+      setSecondsLeft((prevSeconds) => {
+        const newSeconds = prevSeconds - 1;
+        if(onTick) {
+          onTick(newSeconds);
+        }
+        return newSeconds;
+      });
     }, 1000);
 
     return () => {
@@ -41,17 +47,25 @@ export const CountdownTimer = ({ initialSeconds, onEnd, isAwaitingResult }: Coun
         clearInterval(intervalRef.current);
       }
     };
-  }, [secondsLeft, onEnd, isAwaitingResult]);
+  }, [secondsLeft, onEnd, onTick, isAwaitingResult]);
 
 
-  const displayTime = isAwaitingResult ? 0 : secondsLeft;
-  const minutes = Math.floor(displayTime / 60);
-  const seconds = displayTime % 60;
+  if (isAwaitingResult) {
+      return (
+          <div className="flex items-center justify-center h-9 text-yellow-400">
+             <Loader2 className="h-6 w-6 animate-spin mr-2"/>
+             <span className="text-sm font-semibold">Calculating...</span>
+          </div>
+      )
+  }
+
+  const minutes = Math.floor(secondsLeft / 60);
+  const seconds = secondsLeft % 60;
   
   const formatTime = (time: number) => time.toString().padStart(2, '0');
 
   return (
-    <div className="flex items-center gap-1 text-2xl font-bold font-mono">
+    <div className="flex items-center gap-1 text-2xl font-bold font-mono h-9">
       <span className="bg-white/20 text-white px-2 py-1 rounded-md">{formatTime(minutes).charAt(0)}</span>
       <span className="bg-white/20 text-white px-2 py-1 rounded-md">{formatTime(minutes).charAt(1)}</span>
       <span>:</span>

@@ -70,6 +70,7 @@ export default function WinGoPage() {
     const [selectedBet, setSelectedBet] = useState<{type: BetType | null, value: BetValue | null}>({ type: null, value: null });
     const [betAmount, setBetAmount] = useState(10);
     const [isAwaitingResult, setIsAwaitingResult] = useState(false);
+    const [isBettingLocked, setIsBettingLocked] = useState(false);
     const [currentTime, setCurrentTime] = useState("");
     const [period, setPeriod] = useState("");
 
@@ -152,7 +153,7 @@ export default function WinGoPage() {
     };
     
     const handleSelectBet = (type: BetType, value: BetValue) => {
-        if (isAwaitingResult) {
+        if (isAwaitingResult || isBettingLocked) {
             toast({ variant: 'destructive', title: "Betting is locked", description: "Please wait for the current round to end."});
             return;
         }
@@ -160,6 +161,11 @@ export default function WinGoPage() {
     }
     
     const handlePlaceBet = () => {
+        if (isAwaitingResult || isBettingLocked) {
+            toast({ variant: 'destructive', title: "Betting is locked", description: "Please wait for the current round to end."});
+            return;
+        }
+
         if (!selectedBet.type || selectedBet.value === null) {
             toast({ variant: "destructive", title: "No Bet Selected", description: "Please select a color, number, or size to bet on." });
             return;
@@ -185,6 +191,13 @@ export default function WinGoPage() {
 
         setSelectedBet({ type: null, value: null });
         setBetAmount(10);
+    };
+
+    const handleTimerTick = (secondsLeft: number) => {
+        if (secondsLeft <= 6 && !isBettingLocked) {
+            setIsBettingLocked(true);
+            toast({ variant: "destructive", title: "Betting Locked", description: "Betting for this round is now closed."});
+        }
     };
 
     const handleTimerEnd = () => {
@@ -238,6 +251,7 @@ export default function WinGoPage() {
             setBetHistories(prev => ({...prev, [selectedGameMode]: updatedBetHistory}));
             setPlacedBets(prev => ({...prev, [selectedGameMode]: []}));
             setIsAwaitingResult(false);
+            setIsBettingLocked(false);
             setPeriod(generatePeriodNumber(selectedGameMode));
 
         }, 3000);
@@ -298,6 +312,9 @@ export default function WinGoPage() {
     
     const currentBetHistory = betHistories[selectedGameMode] || [];
     const currentGameHistory = gameHistories[selectedGameMode] || [];
+
+    const isBettingDisabled = isAwaitingResult || isBettingLocked;
+
 
     return (
         <div className="bg-gradient-to-b from-destructive/10 via-background to-background text-foreground min-h-screen font-body">
@@ -419,6 +436,7 @@ export default function WinGoPage() {
                                 key={timerKey}
                                 initialSeconds={getTimerDuration(selectedGameMode)} 
                                 onEnd={handleTimerEnd}
+                                onTick={handleTimerTick}
                                 isAwaitingResult={isAwaitingResult}
                             />
                              <p className="text-sm font-mono mt-1">{period}</p>
@@ -426,24 +444,24 @@ export default function WinGoPage() {
                     </CardContent>
                 </Card>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className={`grid grid-cols-3 gap-3 ${isBettingDisabled ? 'opacity-50 pointer-events-none' : ''}`}>
                     <Button onClick={() => handleSelectBet('color', 'Green')} className={`h-12 text-lg font-bold bg-green-500 hover:bg-green-600 text-white shadow-lg ${isBetSelected('color', 'Green') ? 'ring-2 ring-offset-2 ring-yellow-400' : ''}`}>Green</Button>
                     <Button onClick={() => handleSelectBet('color', 'Violet')} className={`h-12 text-lg font-bold bg-violet-500 hover:bg-violet-600 text-white shadow-lg ${isBetSelected('color', 'Violet') ? 'ring-2 ring-offset-2 ring-yellow-400' : ''}`}>Violet</Button>
                     <Button onClick={() => handleSelectBet('color', 'Red')} className={`h-12 text-lg font-bold bg-red-500 hover:bg-red-600 text-white shadow-lg ${isBetSelected('color', 'Red') ? 'ring-2 ring-offset-2 ring-yellow-400' : ''}`}>Red</Button>
                 </div>
                 
-                 <div className="grid grid-cols-5 gap-3">
+                 <div className={`grid grid-cols-5 gap-3 ${isBettingDisabled ? 'opacity-50 pointer-events-none' : ''}`}>
                     {[...Array(10).keys()].map(num => (
                         <NumberBall key={num} number={num} onClick={() => handleSelectBet('number', num)} isSelected={isBetSelected('number', num)} />
                     ))}
                 </div>
                 
-                <div className="grid grid-cols-2 gap-3">
+                <div className={`grid grid-cols-2 gap-3 ${isBettingDisabled ? 'opacity-50 pointer-events-none' : ''}`}>
                     <Button onClick={() => handleSelectBet('size', 'Big')} className={`h-12 text-lg font-bold bg-orange-500 hover:bg-orange-600 rounded-full shadow-lg text-white ${isBetSelected('size', 'Big') ? 'ring-2 ring-offset-2 ring-yellow-400' : ''}`}>Big</Button>
                     <Button onClick={() => handleSelectBet('size', 'Small')} className={`h-12 text-lg font-bold bg-blue-500 hover:bg-blue-600 rounded-full shadow-lg text-white ${isBetSelected('size', 'Small') ? 'ring-2 ring-offset-2 ring-yellow-400' : ''}`}>Small</Button>
                 </div>
                 
-                <Card className="bg-card/80">
+                <Card className={`bg-card/80 ${isBettingDisabled ? 'opacity-50 pointer-events-none' : ''}`}>
                     <CardContent className="p-4 space-y-4">
                         <div className="grid grid-cols-3 gap-2">
                             {quickBetAmounts.map(amount => (
