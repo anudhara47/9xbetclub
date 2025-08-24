@@ -125,7 +125,12 @@ export default function DepositPage() {
                         <CardContent className="space-y-6">
                             <div className="grid grid-cols-3 gap-3">
                                 {amountOptions.map(opt => (
-                                    <Button key={opt} variant={amount === opt ? "default" : "outline"} onClick={() => handleAmountSelect(opt)}>
+                                    <Button 
+                                        key={opt} 
+                                        variant={amount === opt ? "destructive" : "outline"} 
+                                        onClick={() => handleAmountSelect(opt)}
+                                        className={`font-bold ${amount === opt ? 'bg-destructive text-destructive-foreground' : 'bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/20'}`}
+                                    >
                                         ₹{opt.toLocaleString()}
                                     </Button>
                                 ))}
