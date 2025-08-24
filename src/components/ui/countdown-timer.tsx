@@ -15,39 +15,41 @@ export const CountdownTimer = ({ initialSeconds, onEnd, onTick, isAwaitingResult
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  useEffect(() => {
-    if (!isAwaitingResult) {
-      setSecondsLeft(initialSeconds);
-    }
-  }, [initialSeconds, isAwaitingResult]);
-
-  useEffect(() => {
-    if (isAwaitingResult || secondsLeft <= 0) {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-      if (secondsLeft <= 0 && !isAwaitingResult) {
-        onEnd();
-      }
-      return;
-    }
-
+  const startTimer = () => {
     intervalRef.current = setInterval(() => {
       setSecondsLeft((prevSeconds) => {
         const newSeconds = prevSeconds - 1;
-        if(onTick) {
+        if (onTick) {
           onTick(newSeconds);
+        }
+        if (newSeconds <= 0) {
+            if (intervalRef.current) clearInterval(intervalRef.current);
+            onEnd();
+            return 0;
         }
         return newSeconds;
       });
     }, 1000);
-
+  };
+  
+  useEffect(() => {
+    // Clean up interval on component unmount
     return () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
       }
     };
-  }, [secondsLeft, onEnd, onTick, isAwaitingResult]);
+  }, []);
+
+  useEffect(() => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+    }
+    setSecondsLeft(initialSeconds);
+    if (!isAwaitingResult) {
+      startTimer();
+    }
+  }, [initialSeconds, isAwaitingResult]);
 
 
   if (isAwaitingResult) {

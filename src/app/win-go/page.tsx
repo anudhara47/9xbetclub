@@ -202,6 +202,7 @@ export default function WinGoPage() {
 
     const handleTimerEnd = () => {
         setIsAwaitingResult(true);
+        setIsBettingLocked(true);
         const winningNumber = Math.floor(Math.random() * 10);
         const currentPeriod = period;
 
@@ -250,9 +251,11 @@ export default function WinGoPage() {
             
             setBetHistories(prev => ({...prev, [selectedGameMode]: updatedBetHistory}));
             setPlacedBets(prev => ({...prev, [selectedGameMode]: []}));
+            
+            // Generate new period and reset states for next round
+            setPeriod(generatePeriodNumber(selectedGameMode));
             setIsAwaitingResult(false);
             setIsBettingLocked(false);
-            setPeriod(generatePeriodNumber(selectedGameMode));
 
         }, 3000);
     };
@@ -304,7 +307,7 @@ export default function WinGoPage() {
         return properties;
     }
     
-    const timerKey = `${selectedGameMode}-${(gameHistories[selectedGameMode] && gameHistories[selectedGameMode][0]?.period) || ''}`;
+    const timerKey = `${selectedGameMode}-${period}`;
     
     const isBetSelected = (type: BetType, value: BetValue) => {
         return selectedBet.type === type && selectedBet.value === value;
