@@ -220,17 +220,17 @@ export default function Dashboard() {
                                         </li>
                                         <li className="flex items-start">
                                             <Dot className="h-5 w-5 mr-1 text-primary flex-shrink-0" />
-                                            <span>91club works with more than 10,000 online live game dealers and slot games, all of which are verified fair games.</span>
+                                            <span>9xbetclub works with more than 10,000 online live game dealers and slot games, all of which are verified fair games.</span>
                                         </li>
                                         <li className="flex items-start">
                                             <Dot className="h-5 w-5 mr-1 text-primary flex-shrink-0" />
-                                            <span>91club supports fast deposit and withdrawal, and look forward to your joining. Gambling can be addictive, please play rationally. 91club only accepts users over the age of 18.</span>
+                                            <span>9xbetclub supports fast deposit and withdrawal, and look forward to your joining. Gambling can be addictive, please play rationally. 9xbetclub only accepts users over the age of 18.</span>
                                         </li>
                                     </ul>
                                 </CardContent>
                             </Card>
                             <Button className="w-full mt-4 bg-destructive hover:bg-destructive/90 text-destructive-foreground font-bold text-lg h-12">
-                                <Image src="https://placehold.co/24x24.png" width={24} height={24} alt="91club logo" className="mr-2" data-ai-hint="red square logo" />
+                                <Image src="https://placehold.co/24x24.png" width={24} height={24} alt="9xbetclub logo" className="mr-2" data-ai-hint="red square logo" />
                                 Add to Desktop
                             </Button>
                         </div>
