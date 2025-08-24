@@ -1,24 +1,38 @@
 "use client";
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { ChevronLeft, ChevronRight, Copy, Lock, Mail, Info, MessageCircle } from 'lucide-react';
+import { 
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+    DialogFooter,
+    DialogClose
+} from "@/components/ui/dialog";
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from "@/hooks/use-toast";
+import { ChevronLeft, ChevronRight, Copy, Lock, Mail, Info, MessageCircle, Edit } from 'lucide-react';
 
-const SettingsListItem = ({ leftContent, rightContent }: { leftContent: React.ReactNode, rightContent: React.ReactNode }) => (
-    <div className="flex items-center justify-between p-4 bg-card/80 rounded-lg">
+const SettingsListItem = ({ leftContent, rightContent, onRightClick }: { leftContent: React.ReactNode, rightContent: React.ReactNode, onRightClick?: () => void }) => (
+    <div className="flex items-center justify-between p-4 bg-white rounded-lg mb-3 shadow-sm">
         <div className="flex items-center gap-3">
             {leftContent}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 cursor-pointer" onClick={onRightClick}>
             {rightContent}
         </div>
     </div>
 );
 
-const SecurityListItem = ({ icon, title, rightText }: { icon:React.ReactNode, title:string, rightText:string }) => (
-     <div className="flex items-center justify-between p-4 bg-white rounded-lg mb-3 shadow-sm">
+const SecurityListItem = ({ icon, title, rightText, onRightClick }: { icon:React.ReactNode, title:string, rightText:string, onRightClick?: () => void }) => (
+     <div className="flex items-center justify-between p-4 bg-white rounded-lg mb-3 shadow-sm cursor-pointer" onClick={onRightClick}>
         <div className="flex items-center gap-3">
             <div className="h-8 w-8 flex items-center justify-center bg-red-100 rounded-full text-destructive">
                 {icon}
@@ -34,6 +48,25 @@ const SecurityListItem = ({ icon, title, rightText }: { icon:React.ReactNode, ti
 
 export default function SettingsPage() {
     const router = useRouter();
+    const { toast } = useToast();
+    const [nickname, setNickname] = useState("DEVIL47K");
+    const [tempNickname, setTempNickname] = useState(nickname);
+
+    const handleCopyUID = () => {
+        navigator.clipboard.writeText("927417");
+        toast({
+            title: "Copied to clipboard",
+            description: "Your UID has been copied successfully.",
+        });
+    };
+    
+    const handleNicknameChange = () => {
+        setNickname(tempNickname);
+        toast({
+            title: "Success",
+            description: "Your nickname has been updated.",
+        });
+    };
 
     return (
         <div className="bg-gray-100 text-gray-800 min-h-screen font-sans">
@@ -57,25 +90,62 @@ export default function SettingsPage() {
                                     className="rounded-full"
                                     data-ai-hint="woman smoking"
                                 />
-                                 <span className="font-semibold text-lg">DEVIL47K</span>
+                                 <span className="font-semibold text-lg">{nickname}</span>
                              </div>
-                            <div className="flex items-center gap-2 text-sm text-gray-500">
-                                Change avatar
-                                <ChevronRight className="h-5 w-5 text-gray-400" />
-                            </div>
+                             <Dialog>
+                                <DialogTrigger asChild>
+                                    <div className="flex items-center gap-2 text-sm text-gray-500 cursor-pointer">
+                                        Change avatar
+                                        <ChevronRight className="h-5 w-5 text-gray-400" />
+                                    </div>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>Change Avatar</DialogTitle>
+                                        <DialogDescription>
+                                            Avatar functionality is not yet implemented.
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                </DialogContent>
+                            </Dialog>
                         </div>
                         <div className="border-t border-gray-200 p-4 flex items-center justify-between">
                             <span className="text-gray-600">Nickname</span>
-                            <div className="flex items-center gap-2 text-sm">
-                                <span>DEVIL47K</span>
-                                <ChevronRight className="h-5 w-5 text-gray-400" />
-                            </div>
+                             <Dialog>
+                                <DialogTrigger asChild>
+                                    <div className="flex items-center gap-2 text-sm cursor-pointer">
+                                        <span>{nickname}</span>
+                                        <ChevronRight className="h-5 w-5 text-gray-400" />
+                                    </div>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>Edit Nickname</DialogTitle>
+                                        <DialogDescription>
+                                            Enter your new nickname below.
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                    <div className="grid gap-4 py-4">
+                                        <div className="grid grid-cols-4 items-center gap-4">
+                                            <Label htmlFor="nickname" className="text-right">
+                                                Nickname
+                                            </Label>
+                                            <Input id="nickname" value={tempNickname} onChange={(e) => setTempNickname(e.target.value)} className="col-span-3" />
+                                        </div>
+                                    </div>
+                                    <DialogFooter>
+                                        <DialogClose asChild>
+                                            <Button type="submit" onClick={handleNicknameChange}>Save changes</Button>
+                                        </DialogClose>
+                                    </DialogFooter>
+                                </DialogContent>
+                            </Dialog>
                         </div>
                          <div className="border-t border-gray-200 p-4 flex items-center justify-between">
                             <span className="text-gray-600">UID</span>
-                            <div className="flex items-center gap-2 text-sm text-gray-500">
+                            <div className="flex items-center gap-2 text-sm text-gray-500 cursor-pointer" onClick={handleCopyUID}>
                                 <span>927417</span>
-                                <Copy className="h-4 w-4 cursor-pointer text-gray-400" />
+                                <Copy className="h-4 w-4 text-gray-400" />
                             </div>
                         </div>
                     </CardContent>
@@ -87,8 +157,54 @@ export default function SettingsPage() {
                         Security information
                     </h2>
                      <div className="space-y-1">
-                        <SecurityListItem icon={<Lock size={20} />} title="Login password" rightText="Edit" />
-                        <SecurityListItem icon={<Mail size={20} />} title="Bind mailbox" rightText="to bind" />
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <div>
+                                    <SecurityListItem icon={<Lock size={20} />} title="Login password" rightText="Edit" />
+                                </div>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Change Password</DialogTitle>
+                                    <DialogDescription>
+                                        Please enter your old and new passwords.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <div className="grid gap-4 py-4">
+                                     <Input type="password" placeholder="Old Password" />
+                                     <Input type="password" placeholder="New Password" />
+                                     <Input type="password" placeholder="Confirm New Password" />
+                                </div>
+                                <DialogFooter>
+                                    <DialogClose asChild>
+                                        <Button type="submit" onClick={() => toast({title: "Success", description: "Password updated successfully."})}>Save changes</Button>
+                                    </DialogClose>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <div>
+                                    <SecurityListItem icon={<Mail size={20} />} title="Bind mailbox" rightText="to bind" />
+                                </div>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Bind Mailbox</DialogTitle>
+                                    <DialogDescription>
+                                        Enter your email address to bind it to your account.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                 <div className="grid gap-4 py-4">
+                                     <Input type="email" placeholder="your@email.com" />
+                                </div>
+                                <DialogFooter>
+                                    <DialogClose asChild>
+                                        <Button type="submit" onClick={() => toast({title: "Success", description: "Mailbox bound successfully."})}>Bind Email</Button>
+                                    </DialogClose>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
                         <SecurityListItem icon={<Info size={20} />} title="Updated version" rightText="1.0.9" />
                     </div>
                 </div>
