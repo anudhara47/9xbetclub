@@ -158,6 +158,8 @@ export default function WinGoPage() {
         switch (bet.type) {
             case 'number': return 9;
             case 'color':
+                if (bet.value === 'Violet') return 4.5;
+                return 2;
             case 'size':
             default:
                 return 2;
@@ -333,5 +335,4 @@ export default function WinGoPage() {
             </main>
         </div>
     );
-
-    
+}
