@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -18,7 +19,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast";
-import { ChevronLeft, ChevronRight, Copy, Lock, Mail, Info, MessageCircle, Edit } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, Lock, Mail, Info, MessageCircle, Edit, Upload } from 'lucide-react';
 
 const SettingsListItem = ({ leftContent, rightContent, onRightClick }: { leftContent: React.ReactNode, rightContent: React.ReactNode, onRightClick?: () => void }) => (
     <div className="flex items-center justify-between p-4 bg-white rounded-lg mb-3 shadow-sm">
@@ -51,6 +52,10 @@ export default function SettingsPage() {
     const { toast } = useToast();
     const [nickname, setNickname] = useState("DEVIL47K");
     const [tempNickname, setTempNickname] = useState(nickname);
+    const [avatarUrl, setAvatarUrl] = useState("https://placehold.co/80x80.png");
+    const [tempAvatarFile, setTempAvatarFile] = useState<File | null>(null);
+    const [previewAvatarUrl, setPreviewAvatarUrl] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleCopyUID = () => {
         navigator.clipboard.writeText("927417");
@@ -66,6 +71,28 @@ export default function SettingsPage() {
             title: "Success",
             description: "Your nickname has been updated.",
         });
+    };
+    
+    const handleAvatarFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            setTempAvatarFile(file);
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setPreviewAvatarUrl(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+    
+    const handleSaveAvatar = () => {
+        if (previewAvatarUrl) {
+            setAvatarUrl(previewAvatarUrl);
+            toast({
+                title: "Avatar updated",
+                description: "Your new avatar has been saved.",
+            });
+        }
     };
 
     return (
@@ -83,7 +110,7 @@ export default function SettingsPage() {
                         <div className="flex items-center justify-between p-4">
                              <div className="flex items-center gap-4">
                                 <Image
-                                    src="https://placehold.co/80x80.png"
+                                    src={avatarUrl}
                                     alt="User Avatar"
                                     width={64}
                                     height={64}
@@ -92,7 +119,7 @@ export default function SettingsPage() {
                                 />
                                  <span className="font-semibold text-lg">{nickname}</span>
                              </div>
-                             <Dialog>
+                             <Dialog onOpenChange={(open) => !open && setPreviewAvatarUrl(null)}>
                                 <DialogTrigger asChild>
                                     <div className="flex items-center gap-2 text-sm text-gray-500 cursor-pointer">
                                         Change avatar
@@ -103,9 +130,38 @@ export default function SettingsPage() {
                                     <DialogHeader>
                                         <DialogTitle>Change Avatar</DialogTitle>
                                         <DialogDescription>
-                                            Avatar functionality is not yet implemented.
+                                           Select a new image from your device to update your avatar.
                                         </DialogDescription>
                                     </DialogHeader>
+                                    <div className="py-4 flex flex-col items-center justify-center gap-4">
+                                        <Image
+                                          src={previewAvatarUrl || avatarUrl}
+                                          alt="Avatar preview"
+                                          width={128}
+                                          height={128}
+                                          className="rounded-full"
+                                        />
+                                        <Input
+                                            id="avatar-upload"
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={handleAvatarFileSelect}
+                                            className="hidden"
+                                            ref={fileInputRef}
+                                        />
+                                        <Button variant="outline" onClick={() => fileInputRef.current?.click()}>
+                                            <Upload className="mr-2 h-4 w-4" />
+                                            Upload Image
+                                        </Button>
+                                    </div>
+                                     <DialogFooter>
+                                        <DialogClose asChild>
+                                            <Button type="button" variant="secondary">Cancel</Button>
+                                        </DialogClose>
+                                        <DialogClose asChild>
+                                            <Button type="submit" onClick={handleSaveAvatar} disabled={!previewAvatarUrl}>Save changes</Button>
+                                        </DialogClose>
+                                    </DialogFooter>
                                 </DialogContent>
                             </Dialog>
                         </div>
