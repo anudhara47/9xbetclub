@@ -29,6 +29,8 @@ const multipliers = [
     { label: 'X100', value: 100 },
 ]
 
+const quickBetAmounts = [10, 20, 50, 100, 200, 500];
+
 type BetType = 'color' | 'number' | 'size';
 type BetValue = 'Green' | 'Red' | 'Violet' | number | 'Big' | 'Small';
 
@@ -381,22 +383,35 @@ export default function WinGoPage() {
                 
                 <Card className="bg-card/80">
                     <CardContent className="p-4 space-y-4">
-                        <div>
-                            <Label htmlFor="betAmount" className="text-muted-foreground">Bet Amount</Label>
-                            <Input id="betAmount" type="number" value={betAmount} onChange={(e) => setBetAmount(Number(e.target.value))} className="mt-1 h-12 text-lg"/>
-                        </div>
-                        <div className="grid grid-cols-6 gap-2">
-                            {multipliers.map(m => (
-                                <Button 
-                                    key={m.value}
-                                    variant="outline"
+                        <div className="grid grid-cols-3 gap-2">
+                            {quickBetAmounts.map(amount => (
+                                <Button
+                                    key={amount}
+                                    variant={betAmount === amount ? "destructive" : "outline"}
                                     className="bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/20"
-                                    onClick={() => setBetAmount(prev => prev * m.value)}
+                                    onClick={() => setBetAmount(amount)}
                                 >
-                                    {m.label}
+                                    ₹{amount}
                                 </Button>
                             ))}
                         </div>
+                        <div>
+                            <Label htmlFor="betAmount" className="text-muted-foreground">Bet Amount</Label>
+                            <div className="flex items-center gap-2 mt-1">
+                                <Input id="betAmount" type="number" value={betAmount} onChange={(e) => setBetAmount(Number(e.target.value))} className="h-12 text-lg"/>
+                                {multipliers.slice(0,3).map(m => (
+                                    <Button 
+                                        key={m.value}
+                                        variant="outline"
+                                        className="bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/20"
+                                        onClick={() => setBetAmount(prev => prev * m.value)}
+                                    >
+                                        {m.label}
+                                    </Button>
+                                ))}
+                            </div>
+                        </div>
+                        
                         <Button onClick={handlePlaceBet} className="w-full h-14 text-lg font-bold bg-destructive/80">Place Bet</Button>
                     </CardContent>
                 </Card>
@@ -469,5 +484,3 @@ export default function WinGoPage() {
         </div>
     );
 }
-
-    
