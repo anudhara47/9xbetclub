@@ -8,9 +8,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast";
-import { ChevronLeft, Wallet, RefreshCw, Volume2, HelpCircle, History, Headset, Clock } from 'lucide-react';
+import { ChevronLeft, Wallet, RefreshCw, Volume2, HelpCircle, History, Headset, Clock, Trophy, BarChart2 } from 'lucide-react';
 import { CountdownTimer } from '@/components/ui/countdown-timer';
 import { NumberBall } from '@/components/ui/number-ball';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 const gameModes = [
     { id: '30s', name: 'WinGo 30sec' },
@@ -37,20 +38,60 @@ interface Bet {
     amount: number;
 }
 
+interface GameResult {
+    period: string;
+    winningNumber: number;
+}
+
+interface BetHistory extends Bet {
+    period: string;
+    status: 'Win' | 'Loss' | 'Pending';
+    winnings: number;
+}
+
+
 export default function WinGoPage() {
     const router = useRouter();
     const { toast } = useToast();
     const [balance, setBalance] = useState(268.06);
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [selectedGameMode, setSelectedGameMode] = useState('30s');
-    const [previousResults, setPreviousResults] = useState([6, 9, 8, 4, 4]);
+    const [gameHistory, setGameHistory] = useState<GameResult[]>([]);
     const [selectedBet, setSelectedBet] = useState<{type: BetType | null, value: BetValue | null}>({ type: null, value: null });
     const [betAmount, setBetAmount] = useState(10);
     const [placedBets, setPlacedBets] = useState<Bet[]>([]);
+    const [betHistory, setBetHistory] = useState<BetHistory[]>([]);
     const [isAwaitingResult, setIsAwaitingResult] = useState(false);
     const [currentTime, setCurrentTime] = useState("");
+    const [period, setPeriod] = useState("");
+
+     useEffect(() => {
+        const generateInitialHistory = () => {
+            const history = [];
+            const basePeriod = BigInt(generatePeriodNumber()) - 10n;
+            for (let i = 9; i >= 0; i--) {
+                history.push({
+                    period: (basePeriod + BigInt(i)).toString(),
+                    winningNumber: Math.floor(Math.random() * 10),
+                });
+            }
+            setGameHistory(history);
+        };
+        generateInitialHistory();
+    }, []);
+
+    const generatePeriodNumber = () => {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = (now.getMonth() + 1).toString().padStart(2, '0');
+        const day = now.getDate().toString().padStart(2, '0');
+        const totalSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        const periodCount = Math.floor(totalSeconds / getTimerDuration());
+        return `${year}${month}${day}${periodCount.toString().padStart(5, '0')}`;
+    };
 
     useEffect(() => {
+        setPeriod(generatePeriodNumber());
         const timer = setInterval(() => {
             const now = new Date();
             const options: Intl.DateTimeFormatOptions = {
@@ -64,7 +105,8 @@ export default function WinGoPage() {
         }, 1000);
 
         return () => clearInterval(timer);
-    }, []);
+    }, [selectedGameMode]);
+
 
     const handleRefreshBalance = () => {
         if (isRefreshing) return;
@@ -96,7 +138,10 @@ export default function WinGoPage() {
         }
 
         const newBet: Bet = { type: selectedBet.type, value: selectedBet.value, amount: betAmount };
+        const newBetHistoryItem: BetHistory = { ...newBet, period, status: 'Pending', winnings: 0 };
+        
         setPlacedBets(prev => [...prev, newBet]);
+        setBetHistory(prev => [newBetHistoryItem, ...prev]);
         setBalance(prev => prev - betAmount);
         
         toast({
@@ -111,27 +156,38 @@ export default function WinGoPage() {
     const handleTimerEnd = () => {
         setIsAwaitingResult(true);
         const winningNumber = Math.floor(Math.random() * 10);
-        
-        setTimeout(() => {
-            setPreviousResults(prev => [winningNumber, ...prev.slice(0, 4)]);
+        const currentPeriod = period;
 
-            let winnings = 0;
-            let totalBetAmount = 0;
+        setTimeout(() => {
+            setGameHistory(prev => [{ period: currentPeriod, winningNumber }, ...prev.slice(0, 9)]);
+
+            let totalWinnings = 0;
+            const updatedBetHistory = [...betHistory];
 
             placedBets.forEach(bet => {
-                totalBetAmount += bet.amount;
                 const isWin = checkWin(bet, winningNumber);
+                const betHistoryIndex = updatedBetHistory.findIndex(b => b.period === currentPeriod && b.value === bet.value && b.amount === bet.amount && b.status === 'Pending');
+
                 if (isWin) {
                     const multiplier = getMultiplier(bet);
-                    winnings += bet.amount * multiplier;
+                    const winnings = bet.amount * multiplier;
+                    totalWinnings += winnings;
+                    if(betHistoryIndex !== -1) {
+                        updatedBetHistory[betHistoryIndex].status = 'Win';
+                        updatedBetHistory[betHistoryIndex].winnings = winnings;
+                    }
+                } else {
+                     if(betHistoryIndex !== -1) {
+                        updatedBetHistory[betHistoryIndex].status = 'Loss';
+                    }
                 }
             });
 
-            if (winnings > 0) {
-                setBalance(prev => prev + winnings);
+            if (totalWinnings > 0) {
+                setBalance(prev => prev + totalWinnings);
                 toast({
                     title: "Congratulations!",
-                    description: `You won ₹${winnings.toFixed(2)}!`,
+                    description: `You won ₹${totalWinnings.toFixed(2)}!`,
                 });
             } else if (placedBets.length > 0) {
                  toast({
@@ -141,10 +197,12 @@ export default function WinGoPage() {
                 });
             }
             
+            setBetHistory(updatedBetHistory);
             setPlacedBets([]);
             setIsAwaitingResult(false);
+            setPeriod(generatePeriodNumber());
 
-        }, 3000); // 3 second delay to show result
+        }, 3000);
     };
     
     const checkWin = (bet: Bet, winningNumber: number): boolean => {
@@ -155,8 +213,10 @@ export default function WinGoPage() {
             case 'number':
                 return bet.value === winningNumber;
             case 'color':
-                if (bet.value === 'Violet') return [0, 5].includes(winningNumber);
-                return bet.value === winningColor;
+                if (bet.value === 'Violet' && [0, 5].includes(winningNumber)) return true;
+                if (bet.value === 'Green' && getNumberColor(winningNumber) === 'Green' && ![0, 5].includes(winningNumber)) return true;
+                if (bet.value === 'Red' && getNumberColor(winningNumber) === 'Red' && ![0, 5].includes(winningNumber)) return true;
+                return false;
             case 'size':
                 return bet.value === winningSize;
             default:
@@ -177,11 +237,20 @@ export default function WinGoPage() {
     };
 
     const getNumberColor = (num: number) => {
-        if ([0, 5].includes(num)) return num === 0 ? 'Red' : 'Green'; // Special Violet cases
         if ([2, 4, 6, 8].includes(num)) return 'Red';
         if ([1, 3, 7, 9].includes(num)) return 'Green';
+        if ([0, 5].includes(num)) return 'Violet'; // Special Violet cases, can be red/green too
         return '';
     };
+
+     const getNumberDisplayProperties = (num: number) => {
+        const properties: string[] = [];
+        if ([0, 5].includes(num)) properties.push('Violet');
+        if ([2, 4, 6, 8, 0].includes(num)) properties.push('Red');
+        if ([1, 3, 7, 9, 5].includes(num)) properties.push('Green');
+        if (num >= 5) properties.push('Big'); else properties.push('Small');
+        return properties;
+    }
 
     const getTimerDuration = () => {
         switch(selectedGameMode) {
@@ -194,7 +263,7 @@ export default function WinGoPage() {
         }
     };
     
-    const timerKey = `${selectedGameMode}-${previousResults.join('-')}`;
+    const timerKey = `${selectedGameMode}-${gameHistory[0]?.period || ''}`;
     
     const isBetSelected = (type: BetType, value: BetValue) => {
         return selectedBet.type === type && selectedBet.value === value;
@@ -274,9 +343,9 @@ export default function WinGoPage() {
                             </Button>
                             <div className="font-semibold text-sm">WinGo {selectedGameMode}</div>
                             <div className="flex gap-1 mt-2">
-                                {previousResults.map((num, i) => (
-                                    <div key={i} className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${[0,5].includes(num) ? 'bg-violet-400' : [2,4,6,8].includes(num) ? 'bg-red-400' : 'bg-green-400' } text-white`}>
-                                        {num}
+                                {gameHistory.slice(0, 5).map((result, i) => (
+                                    <div key={i} className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${getNumberColor(result.winningNumber) === 'Violet' ? 'bg-violet-400' : getNumberColor(result.winningNumber) === 'Red' ? 'bg-red-400' : 'bg-green-400' } text-white`}>
+                                        {result.winningNumber}
                                     </div>
                                 ))}
                             </div>
@@ -288,7 +357,7 @@ export default function WinGoPage() {
                                 initialSeconds={getTimerDuration()} 
                                 onEnd={handleTimerEnd} 
                             />
-                             <p className="text-sm font-mono mt-1">20250824100052126</p>
+                             <p className="text-sm font-mono mt-1">{period}</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -331,6 +400,69 @@ export default function WinGoPage() {
                         <Button onClick={handlePlaceBet} className="w-full h-14 text-lg font-bold bg-destructive/80">Place Bet</Button>
                     </CardContent>
                 </Card>
+
+                 <Tabs defaultValue="history" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="history"><Trophy className="mr-2 h-4 w-4"/>Game History</TabsTrigger>
+                        <TabsTrigger value="my-bets"><BarChart2 className="mr-2 h-4 w-4"/>My Bets</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="history">
+                        <Card>
+                            <CardContent className="p-2 space-y-2">
+                                <div className="grid grid-cols-3 text-center text-sm font-semibold py-2 bg-secondary/50 rounded-t-md">
+                                    <span>Period</span>
+                                    <span>Number</span>
+                                    <span>Result</span>
+                                </div>
+                                {gameHistory.map(result => (
+                                    <div key={result.period} className="grid grid-cols-3 text-center text-sm items-center py-2 border-b border-border/50">
+                                        <span>...{result.period.slice(-4)}</span>
+                                        <span className="flex justify-center items-center">
+                                            <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-xs ${getNumberColor(result.winningNumber) === 'Violet' ? 'bg-violet-500' : getNumberColor(result.winningNumber) === 'Red' ? 'bg-red-500' : 'bg-green-500'}`}>
+                                                {result.winningNumber}
+                                            </div>
+                                        </span>
+                                        <div className="flex justify-center items-center gap-1">
+                                            {getNumberDisplayProperties(result.winningNumber).map(prop => (
+                                                 <span key={prop} className={`px-1.5 py-0.5 rounded-full text-xs text-white ${prop === 'Big' ? 'bg-orange-500' : prop === 'Small' ? 'bg-blue-500' : prop === 'Red' ? 'bg-red-500' : prop === 'Green' ? 'bg-green-500' : 'bg-violet-500'}`}>{prop}</span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                    <TabsContent value="my-bets">
+                        <Card>
+                             <CardContent className="p-2 space-y-2">
+                                 <div className="grid grid-cols-5 text-center text-xs font-semibold py-2 bg-secondary/50 rounded-t-md">
+                                    <span>Period</span>
+                                    <span>Select</span>
+                                    <span>Amount</span>
+                                    <span>Result</span>
+                                    <span>Winnings</span>
+                                </div>
+                                {betHistory.length > 0 ? betHistory.map((bet, i) => (
+                                     <div key={i} className="grid grid-cols-5 text-center text-xs items-center py-2 border-b border-border/50">
+                                        <span>...{bet.period.slice(-4)}</span>
+                                        <span className={`font-bold ${typeof bet.value === 'string' ? (bet.value === 'Green' ? 'text-green-500' : bet.value === 'Red' ? 'text-red-500' : 'text-violet-500') : 'text-foreground'}`}>{bet.value}</span>
+                                        <span>₹{bet.amount.toFixed(2)}</span>
+                                        <span className={`font-semibold ${bet.status === 'Win' ? 'text-green-500' : bet.status === 'Loss' ? 'text-red-500' : 'text-muted-foreground'}`}>
+                                            {bet.status}
+                                        </span>
+                                        <span className={`font-semibold ${bet.winnings > 0 ? 'text-green-500' : 'text-muted-foreground'}`}>
+                                            {bet.status !== 'Pending' ? `₹${bet.winnings.toFixed(2)}` : '-'}
+                                        </span>
+                                    </div>
+                                )) : (
+                                    <div className="text-center py-8 text-sm text-muted-foreground">
+                                        You haven't placed any bets yet.
+                                    </div>
+                                )}
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                </Tabs>
 
                  <div className="h-20"></div>
             </main>
