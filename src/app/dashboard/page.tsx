@@ -7,8 +7,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeftRight, ChevronLeft, ChevronRight, Crown, Download, Flame, Gamepad2, Gift, Home, Clapperboard, Fish, DollarSign, User, Award, RefreshCw, Star, Trophy, BarChart2, MessageCircle, Dot, Plane, Rocket, Dice, Dices, Coins, Puzzle } from 'lucide-react';
-import { Cricket } from 'lucide-react';
+import { ArrowLeftRight, ChevronLeft, ChevronRight, Crown, Download, Flame, Gamepad2, Gift, Home, Clapperboard, Fish, DollarSign, User, Award, RefreshCw, Star, Trophy, BarChart2, MessageCircle, Dot, Plane, Rocket, Dices, Coins, Puzzle, Ticket } from 'lucide-react';
 
 const GameCard = ({ icon, title, subtext }: { icon: React.ReactNode, title: string, subtext: string }) => (
     <Card className="overflow-hidden border-2 border-primary/20 bg-card/80">
@@ -133,7 +132,7 @@ export default function Dashboard() {
 
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                            <GameCard icon={<Plane size={48} />} title="AVIATOR" subtext="TB GAME" />
-                           <GameCard icon={<Cricket size={48} />} title="CRICKET" subtext="TB GAME" />
+                           <GameCard icon={<Ticket size={48} />} title="CRICKET" subtext="TB GAME" />
                            <GameCard icon={<Puzzle size={48} />} title="CHICKEN ROAD 2" subtext="TB GAME" />
                         </div>
 
@@ -142,7 +141,7 @@ export default function Dashboard() {
                              <p className="text-sm text-muted-foreground mb-4">The games are independently developed by our team, fun, fair, and safe</p>
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                <GameCard icon={<Rocket size={48} />} title="WIN GO" subtext="Lottery" />
-                               <GameCard icon={<Dice size={48} />} title="K3" subtext="Lottery" />
+                               <GameCard icon={<Dices size={48} />} title="K3" subtext="Lottery" />
                                <GameCard icon={<Dices size={48} />} title="5D" subtext="Lottery" />
                                <GameCard icon={<Coins size={48} />} title="TRX WIN" subtext="Lottery" />
                             </div>
@@ -244,7 +243,7 @@ export default function Dashboard() {
 
             <footer className="fixed bottom-0 left-0 right-0 bg-card border-t border-primary/20 shadow-lg p-2 z-20">
                 <div className="flex justify-around items-center">
-                    <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground" onClick={() => router.push('/dashboard')}>
+                    <Button variant="ghost" className="flex flex-col h-auto items-center text-primary" onClick={() => router.push('/dashboard')}>
                         <Home className="h-6 w-6" />
                         <span className="text-xs mt-1">Home</span>
                     </Button>
@@ -260,7 +259,7 @@ export default function Dashboard() {
                         <DollarSign className="h-6 w-6" />
                         <span className="text-xs mt-1">Promotion</span>
                     </Button>
-                    <Button variant="ghost" className="flex flex-col h-auto items-center text-primary" onClick={() => router.push('/account')}>
+                    <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground" onClick={() => router.push('/account')}>
                         <User className="h-6 w-6" />
                         <span className="text-xs mt-1">Account</span>
                     </Button>
@@ -268,6 +267,10 @@ export default function Dashboard() {
             </footer>
         </div>
     );
+
+    
+
+    
 
     
 
