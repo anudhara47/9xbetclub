@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -60,9 +60,48 @@ const PodiumItem = ({ rank, avatar, user, amount, bgColor, textColor, crown }: {
     </div>
 );
 
+type Winning = {
+    game: string;
+    user: string;
+    amount: string;
+};
+
+const allWinnings: Winning[] = [
+    { game: "Wickets9", user: "Mem***OTG", amount: "200.00" },
+    { game: "Wickets9", user: "Mem***DNJ", amount: "600.00" },
+    { game: "Wickets9", user: "Mem***EKJ", amount: "200.00" },
+    { game: "Wickets9", user: "Mem***FLK", amount: "200.00" },
+    { game: "Wickets9", user: "Mem***LWT", amount: "400.00" },
+    { game: "Card365", user: "Mem***FYI", amount: "197.00" },
+    { game: "Card365", user: "Mem***AOK", amount: "788.00" },
+    { game: "Wickets9", user: "Mem***RHN", amount: "800.00" },
+    { game: "Card365", user: "Mem***KJZ", amount: "1,600.00" },
+    { game: "Card365", user: "Mem***EQI", amount: "591.00" },
+    { game: "Aviator", user: "Play***er1", amount: "1250.00" },
+    { game: "Slots777", user: "Win***nerX", amount: "350.50" },
+    { game: "K3", user: "Lucky***7", amount: "980.00" },
+    { game: "5D", user: "Big***Win", amount: "2500.00" },
+    { game: "TRX Win", user: "Cryp***toK", amount: "450.00" },
+];
 
 export default function Dashboard() {
     const router = useRouter();
+    const [winnings, setWinnings] = useState<Winning[]>(allWinnings.slice(0, 10));
+    
+    useEffect(() => {
+        let currentIndex = 10;
+        const interval = setInterval(() => {
+            setWinnings(prevWinnings => {
+                const nextWinner = allWinnings[currentIndex % allWinnings.length];
+                currentIndex++;
+                const updatedWinnings = [nextWinner, ...prevWinnings.slice(0, 9)];
+                return updatedWinnings;
+            });
+        }, 2000);
+
+        return () => clearInterval(interval);
+    }, []);
+
 
     const handleLogout = () => {
         if (typeof window !== 'undefined') {
@@ -75,7 +114,7 @@ export default function Dashboard() {
         <div className="bg-background text-foreground min-h-screen font-body">
             <header className="p-4 bg-card shadow-md">
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold text-primary">9XBETCLUB</h1>
+                    <h1 className="text-2xl font-bold text-primary">9xbetclub</h1>
                     <div className="flex items-center gap-2">
                         <Button variant="ghost" size="icon">
                             <Download className="h-5 w-5" />
@@ -162,16 +201,9 @@ export default function Dashboard() {
                                         <span>Winning amount</span>
                                     </div>
                                     <div className="space-y-1">
-                                      <WinningRow game="Wickets9" user="Mem***OTG" amount="200.00" />
-                                      <WinningRow game="Wickets9" user="Mem***DNJ" amount="600.00" />
-                                      <WinningRow game="Wickets9" user="Mem***EKJ" amount="200.00" />
-                                      <WinningRow game="Wickets9" user="Mem***FLK" amount="200.00" />
-                                      <WinningRow game="Wickets9" user="Mem***LWT" amount="400.00" />
-                                      <WinningRow game="Card365" user="Mem***FYI" amount="197.00" />
-                                      <WinningRow game="Card365" user="Mem***AOK" amount="788.00" />
-                                      <WinningRow game="Wickets9" user="Mem***RHN" amount="800.00" />
-                                      <WinningRow game="Card365" user="Mem***KJZ" amount="1,600.00" />
-                                      <WinningRow game="Card365" user="Mem***EQI" amount="591.00" />
+                                      {winnings.map((winning, index) => (
+                                          <WinningRow key={index} {...winning} />
+                                      ))}
                                     </div>
                                 </CardContent>
                             </Card>
@@ -271,11 +303,4 @@ export default function Dashboard() {
             </footer>
         </div>
     );
-
-    
-
-    
-
-    
-
-    
+}
