@@ -24,7 +24,6 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { useToast } from '@/hooks/use-toast';
 import { Mail, Lock, User, Loader2, CheckCircle2 } from 'lucide-react';
 
 const loginSchema = z.object({
@@ -43,7 +42,6 @@ export function AuthForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const router = useRouter();
-  const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
 
   const formSchema = isLogin ? loginSchema : registerSchema;
@@ -57,28 +55,27 @@ export function AuthForm() {
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    setIsSuccess(false);
+    await new Promise((resolve) => setTimeout(resolve, 1500));
 
-    try {
-      setIsSuccess(true);
-      if (isLogin) {
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('authToken', 'dummy-secret-token');
-        }
-        setTimeout(() => router.push('/dashboard'), 1000);
-      } else {
-        setTimeout(() => {
-          toggleForm();
-          setIsSuccess(false);
-        }, 1000);
+    setIsLoading(false);
+    setIsSuccess(true);
+
+    if (isLogin) {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('authToken', 'dummy-secret-token');
       }
-    } catch (error) {
-      toast({
-        variant: 'destructive',
-        title: 'An error occurred',
-        description: error instanceof Error ? error.message : "Something went wrong.",
-      });
-      setIsLoading(false);
+      setTimeout(() => {
+        router.push('/dashboard');
+      }, 1000);
+    } else {
+      setTimeout(() => {
+        startTransition(() => {
+          setIsLogin(true);
+          form.reset();
+          setIsSuccess(false);
+        });
+      }, 1000);
     }
   };
 
@@ -87,11 +84,32 @@ export function AuthForm() {
         setIsLogin((prev) => !prev);
         form.reset();
         setIsLoading(false);
+        setIsSuccess(false);
     });
   };
 
+  const getButtonContent = () => {
+    if (isLoading) {
+      return (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Processing...
+        </>
+      );
+    }
+    if (isSuccess) {
+      return (
+        <>
+          <CheckCircle2 className="mr-2 h-4 w-4" />
+          {isLogin ? 'Login Successful!' : 'Account Created!'}
+        </>
+      );
+    }
+    return isLogin ? 'Login' : 'Create Account';
+  };
+
   return (
-    <Card key={isLogin ? 'login' : 'register'} className="w-full max-w-md animate-in fade-in-0 zoom-in-95 duration-500">
+    <Card key={isLogin ? 'login' : 'register'} className="w-full max-w-md animate-in fade-in-0 zoom-in-95 duration-500 bg-card/90 backdrop-blur-sm border-primary/20">
       <CardHeader className="space-y-1 text-center">
         <CardTitle className="text-3xl font-bold font-headline text-primary">
           9xbetclub
@@ -155,12 +173,8 @@ export function AuthForm() {
             />
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
-            <Button type="submit" className="w-full" disabled={isLoading || isPending}>
-              {isLoading && !isSuccess && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isSuccess && <CheckCircle2 className="mr-2 h-4 w-4 text-green-500" />}
-              {!isLoading && !isSuccess && (isLogin ? 'Login' : 'Create Account')}
-               {isLoading && !isSuccess && 'Processing...'}
-               {isSuccess && (isLogin ? 'Success' : 'Account Created')}
+            <Button type="submit" className="w-full" disabled={isLoading || isPending || (isSuccess && !isLogin)}>
+               {getButtonContent()}
             </Button>
             <Button variant="link" type="button" onClick={toggleForm} className="text-sm font-normal text-muted-foreground" disabled={isLoading || isPending}>
               {isLogin ? "Don't have an account? Sign up" : 'Already have an account? Login'}
