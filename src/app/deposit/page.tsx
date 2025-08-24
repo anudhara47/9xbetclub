@@ -8,17 +8,31 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { ChevronLeft, ArrowRight, Upload, Copy } from 'lucide-react';
+import { ChevronLeft, ArrowRight, Upload, Copy, Wallet, CreditCard, Landmark } from 'lucide-react';
 
 const paymentMethods = [
-  { name: 'PhonePe', icon: 'https://placehold.co/40x40.png', hint: 'phonepe logo' },
-  { name: 'Paytm', icon: 'https://placehold.co/40x40.png', hint: 'paytm logo' },
-  { name: 'Google Pay', icon: 'https://placehold.co/40x40.png', hint: 'google pay logo' },
-  { name: 'Navi Pay', icon: 'https://placehold.co/40x40.png', hint: 'navi pay logo' },
-  { name: 'UPI Pay', icon: 'https://placehold.co/40x40.png', hint: 'upi logo' },
+  { name: 'PhonePe', icon: <Wallet className="h-8 w-8" />, gradient: 'from-purple-500 to-indigo-600' },
+  { name: 'Paytm', icon: <CreditCard className="h-8 w-8" />, gradient: 'from-blue-500 to-sky-600' },
+  { name: 'Google Pay', icon: <Wallet className="h-8 w-8" />, gradient: 'from-green-500 to-teal-600' },
+  { name: 'Navi Pay', icon: <CreditCard className="h-8 w-8" />, gradient: 'from-yellow-500 to-orange-600' },
+  { name: 'UPI Pay', icon: <Landmark className="h-8 w-8" />, gradient: 'from-red-500 to-pink-600' },
 ];
 
 const amountOptions = [200, 500, 1000, 5000, 10000, 50000, 100000];
+
+const PaymentMethodCard = ({ name, icon, gradient, onClick }: { name: string, icon: React.ReactNode, gradient: string, onClick: () => void }) => (
+    <button onClick={onClick} className={`w-full p-1 rounded-xl bg-gradient-to-br ${gradient} shadow-lg hover:shadow-xl transition-all duration-300`}>
+        <div className="bg-background/80 backdrop-blur-sm rounded-lg p-4 flex justify-between items-center h-full">
+             <div className="flex items-center gap-4">
+                <div className={`w-12 h-12 flex items-center justify-center rounded-full bg-gradient-to-br text-white ${gradient}`}>
+                    {icon}
+                </div>
+                <span className="font-semibold text-lg text-foreground">{name}</span>
+            </div>
+            <ArrowRight className="h-6 w-6 text-muted-foreground" />
+        </div>
+    </button>
+);
 
 export default function DepositPage() {
     const router = useRouter();
@@ -90,13 +104,13 @@ export default function DepositPage() {
                         </CardHeader>
                         <CardContent className="space-y-4">
                             {paymentMethods.map(method => (
-                                <button key={method.name} onClick={() => handleMethodSelect(method.name)} className="w-full text-left p-4 bg-card/80 rounded-lg flex justify-between items-center hover:bg-accent transition-colors">
-                                    <div className="flex items-center gap-4">
-                                        <Image src={method.icon} alt={method.name} width={40} height={40} data-ai-hint={method.hint} />
-                                        <span className="font-semibold">{method.name}</span>
-                                    </div>
-                                    <ArrowRight className="h-5 w-5 text-muted-foreground" />
-                                </button>
+                                <PaymentMethodCard 
+                                    key={method.name}
+                                    name={method.name}
+                                    icon={method.icon}
+                                    gradient={method.gradient}
+                                    onClick={() => handleMethodSelect(method.name)}
+                                />
                             ))}
                         </CardContent>
                     </Card>
