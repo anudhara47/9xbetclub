@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRouter } from 'next/navigation';
@@ -15,8 +16,8 @@ import {
     MessageCircle
 } from 'lucide-react';
 
-const ActionIcon = ({ icon, text }: { icon: React.ReactNode, text: string }) => (
-    <div className="flex flex-col items-center gap-2">
+const ActionIcon = ({ icon, text, onClick }: { icon: React.ReactNode, text: string, onClick?: () => void }) => (
+    <div className="flex flex-col items-center gap-2" onClick={onClick}>
         <div className="w-12 h-12 flex items-center justify-center bg-gray-100 dark:bg-zinc-800 rounded-lg">
             {icon}
         </div>
@@ -86,7 +87,7 @@ export default function WalletPage() {
                 </Button>
 
                 <div className="grid grid-cols-4 gap-4 text-center">
-                    <ActionIcon icon={<Image src="https://placehold.co/48x48.png" alt="deposit" width={28} height={28} data-ai-hint="wallet icon"/>} text="Deposit"/>
+                    <ActionIcon icon={<Image src="https://placehold.co/48x48.png" alt="deposit" width={28} height={28} data-ai-hint="wallet icon"/>} text="Deposit" onClick={() => router.push('/deposit')}/>
                     <ActionIcon icon={<Image src="https://placehold.co/48x48.png" alt="withdraw" width={28} height={28} data-ai-hint="card icon"/>} text="Withdraw"/>
                     <ActionIcon icon={<Image src="https://placehold.co/48x48.png" alt="deposit history" width={28} height={28} data-ai-hint="document icon"/>} text="Deposit history"/>
                     <ActionIcon icon={<Image src="https://placehold.co/48x48.png" alt="withdrawal history" width={28} height={28} data-ai-hint="money history"/>} text="Withdrawal history"/>
@@ -141,3 +142,5 @@ export default function WalletPage() {
         </div>
     );
 }
+
+    

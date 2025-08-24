@@ -190,7 +190,7 @@ export default function Dashboard() {
                             <Button className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white shadow-lg">
                                 <ArrowLeftRight className="mr-2 h-4 w-4" /> Withdraw
                             </Button>
-                            <Button className="bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg">
+                            <Button className="bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg" onClick={() => router.push('/deposit')}>
                                 <DollarSign className="mr-2 h-4 w-4" /> Deposit
                             </Button>
                         </div>
@@ -353,5 +353,6 @@ export default function Dashboard() {
             </footer>
         </div>
     );
+}
 
     
