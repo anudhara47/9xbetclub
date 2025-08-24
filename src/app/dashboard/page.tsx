@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeftRight, ChevronLeft, ChevronRight, Crown, Download, Flame, Gamepad2, Gift, Home, Clapperboard, Fish, DollarSign, User, Award, RefreshCw, Star } from 'lucide-react';
+import { ArrowLeftRight, ChevronLeft, ChevronRight, Crown, Download, Flame, Gamepad2, Gift, Home, Clapperboard, Fish, DollarSign, User, Award, RefreshCw, Star, Trophy } from 'lucide-react';
 
 const GameCard = ({ imageUrl, title, subtext, dataAiHint }: { imageUrl: string, title: string, subtext: string, dataAiHint: string }) => (
     <Card className="overflow-hidden border-2 border-primary/20 bg-card/80">
@@ -27,6 +27,16 @@ const GameCard = ({ imageUrl, title, subtext, dataAiHint }: { imageUrl: string, 
     </Card>
 );
 
+const WinningRow = ({ game, user, amount }: { game: string, user: string, amount: string }) => (
+    <div className="flex items-center justify-between py-2 border-b border-primary/10">
+        <div className="flex items-center">
+            <Image src="https://placehold.co/32x32.png" alt="game icon" width={24} height={24} className="mr-3" data-ai-hint="colorful abstract" />
+            <span className="text-sm">{game}</span>
+        </div>
+        <span className="text-sm text-muted-foreground">{user}</span>
+        <span className="text-sm font-semibold text-primary">₹{amount}</span>
+    </div>
+);
 
 export default function Dashboard() {
     const router = useRouter();
@@ -116,6 +126,32 @@ export default function Dashboard() {
                                <GameCard imageUrl="https://placehold.co/300x200.png" title="5D" subtext="Lottery" dataAiHint="lottery balls" />
                                <GameCard imageUrl="https://placehold.co/300x200.png" title="TRX WIN" subtext="Lottery" dataAiHint="crypto coin" />
                             </div>
+                        </div>
+
+                        <div className="mt-8">
+                            <Button variant="destructive" className="w-full mb-4 font-bold">Look Super Jackpot</Button>
+                            <Card className="bg-card/80 border-primary/20">
+                                <CardContent className="p-4">
+                                    <h2 className="text-lg font-semibold flex items-center mb-2"><Trophy className="mr-2 h-5 w-5 text-yellow-400" /> Winning information</h2>
+                                    <div className="flex justify-between text-muted-foreground text-xs mb-2">
+                                        <span>Game</span>
+                                        <span>User</span>
+                                        <span>Winning amount</span>
+                                    </div>
+                                    <div className="space-y-1">
+                                      <WinningRow game="Wickets9" user="Mem***OTG" amount="200.00" />
+                                      <WinningRow game="Wickets9" user="Mem***DNJ" amount="600.00" />
+                                      <WinningRow game="Wickets9" user="Mem***EKJ" amount="200.00" />
+                                      <WinningRow game="Wickets9" user="Mem***FLK" amount="200.00" />
+                                      <WinningRow game="Wickets9" user="Mem***LWT" amount="400.00" />
+                                      <WinningRow game="Card365" user="Mem***FYI" amount="197.00" />
+                                      <WinningRow game="Card365" user="Mem***AOK" amount="788.00" />
+                                      <WinningRow game="Wickets9" user="Mem***RHN" amount="800.00" />
+                                      <WinningRow game="Card365" user="Mem***KJZ" amount="1,600.00" />
+                                      <WinningRow game="Card365" user="Mem***EQI" amount="591.00" />
+                                    </div>
+                                </CardContent>
+                            </Card>
                         </div>
                     </TabsContent>
                 </Tabs>
