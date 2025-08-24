@@ -412,7 +412,9 @@ export default function WinGoPage() {
                             </div>
                         </div>
                         
-                        <Button onClick={handlePlaceBet} className="w-full h-14 text-lg font-bold bg-destructive/80">Place Bet</Button>
+                        <Button onClick={handlePlaceBet} className="w-full h-14 text-lg font-bold bg-destructive/80">
+                            Place Bet (₹{betAmount})
+                        </Button>
                     </CardContent>
                 </Card>
 
