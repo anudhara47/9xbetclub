@@ -84,13 +84,42 @@ const allWinnings: Winning[] = [
     { game: "TRX Win", user: "Cryp***toK", amount: "450.00" },
 ];
 
+type LeaderboardUser = {
+    avatar: string;
+    user: string;
+    amount: string;
+};
+
+const initialLeaderboard: LeaderboardUser[] = [
+    { avatar: "👩", user: "Mem***6YM", amount: "33,635,181.72" },
+    { avatar: "👨", user: "Mem***UDY", amount: "9,130,020.80" },
+    { avatar: "👨", user: "Mem***OPN", amount: "8,450,140.16" },
+    { avatar: "👩", user: "Mem***OUI", amount: "7,556,330.00" },
+    { avatar: "👨", user: "Mem***FCQ", amount: "4,220,070.00" },
+    { avatar: "👩", user: "Mem***AN5", amount: "3,384,363.20" },
+    { avatar: "👨", user: "Mem***PZV", amount: "2,842,000.00" },
+    { avatar: "👩", user: "Mem***VM4", amount: "2,152,688.00" },
+    { avatar: "👨", user: "AVA****TAR", amount: "1,823,933.01" },
+    { avatar: "👩", user: "Mem***...", amount: "1,740,000.00" },
+];
+
+function shuffleArray(array: any[]) {
+  const newArr = [...array];
+  for (let i = newArr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+  }
+  return newArr;
+}
+
 export default function Dashboard() {
     const router = useRouter();
     const [winnings, setWinnings] = useState<Winning[]>(allWinnings.slice(0, 10));
-    
+    const [leaderboard, setLeaderboard] = useState<LeaderboardUser[]>(initialLeaderboard);
+
     useEffect(() => {
         let currentIndex = 10;
-        const interval = setInterval(() => {
+        const winningsInterval = setInterval(() => {
             setWinnings(prevWinnings => {
                 const nextWinner = allWinnings[currentIndex % allWinnings.length];
                 currentIndex++;
@@ -99,7 +128,14 @@ export default function Dashboard() {
             });
         }, 2000);
 
-        return () => clearInterval(interval);
+        const leaderboardInterval = setInterval(() => {
+            setLeaderboard(shuffleArray(initialLeaderboard));
+        }, 10 * 60 * 1000); // 10 minutes
+
+        return () => {
+            clearInterval(winningsInterval);
+            clearInterval(leaderboardInterval);
+        };
     }, []);
 
 
@@ -109,6 +145,9 @@ export default function Dashboard() {
         }
         router.push('/');
     };
+    
+    const [podium, list] = [leaderboard.slice(0, 3), leaderboard.slice(3)];
+
 
     return (
         <div className="bg-background text-foreground min-h-screen font-body">
@@ -215,23 +254,19 @@ export default function Dashboard() {
                                 <CardContent className="p-4">
                                     <div className="grid grid-cols-3 items-end gap-2 mb-4">
                                         <div className="order-2">
-                                            <PodiumItem rank={2} avatar="👨" user="Mem***UDY" amount="9,130,020.80" bgColor="bg-orange-400/20" textColor="text-orange-400" />
+                                            <PodiumItem rank={2} {...podium[1]} bgColor="bg-orange-400/20" textColor="text-orange-400" />
                                         </div>
                                         <div className="order-1">
-                                            <PodiumItem rank={1} avatar="👩" user="Mem***6YM" amount="33,635,181.72" bgColor="bg-pink-500/20" textColor="text-pink-500" crown />
+                                            <PodiumItem rank={1} {...podium[0]} bgColor="bg-pink-500/20" textColor="text-pink-500" crown />
                                         </div>
                                         <div className="order-3">
-                                            <PodiumItem rank={3} avatar="👨" user="Mem***OPN" amount="8,450,140.16" bgColor="bg-yellow-400/20" textColor="text-yellow-400" />
+                                            <PodiumItem rank={3} {...podium[2]} bgColor="bg-yellow-400/20" textColor="text-yellow-400" />
                                         </div>
                                     </div>
                                     <div className="space-y-2">
-                                        <LeaderboardListItem rank={4} avatar="👩" user="Mem***OUI" amount="7,556,330.00" />
-                                        <LeaderboardListItem rank={5} avatar="👨" user="Mem***FCQ" amount="4,220,070.00" />
-                                        <LeaderboardListItem rank={6} avatar="👩" user="Mem***AN5" amount="3,384,363.20" />
-                                        <LeaderboardListItem rank={7} avatar="👨" user="Mem***PZV" amount="2,842,000.00" />
-                                        <LeaderboardListItem rank={8} avatar="👩" user="Mem***VM4" amount="2,152,688.00" />
-                                        <LeaderboardListItem rank={9} avatar="👨" user="AVA****TAR" amount="1,823,933.01" />
-                                        <LeaderboardListItem rank={10} avatar="👩" user="Mem***..." amount="1,74.00" />
+                                        {list.map((user, index) => (
+                                          <LeaderboardListItem key={index} rank={index + 4} {...user} />
+                                        ))}
                                     </div>
                                 </CardContent>
                             </Card>
