@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -51,11 +51,24 @@ export default function SettingsPage() {
     const router = useRouter();
     const { toast } = useToast();
     const [nickname, setNickname] = useState("DEVIL47K");
-    const [tempNickname, setTempNickname] = useState(nickname);
+    const [tempNickname, setTempNickname] = useState("");
     const [avatarUrl, setAvatarUrl] = useState("https://placehold.co/80x80.png");
-    const [tempAvatarFile, setTempAvatarFile] = useState<File | null>(null);
     const [previewAvatarUrl, setPreviewAvatarUrl] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const storedNickname = localStorage.getItem('nickname');
+            const storedAvatar = localStorage.getItem('avatarUrl');
+            if (storedNickname) {
+                setNickname(storedNickname);
+                setTempNickname(storedNickname);
+            }
+            if (storedAvatar) {
+                setAvatarUrl(storedAvatar);
+            }
+        }
+    }, []);
 
     const handleCopyUID = () => {
         navigator.clipboard.writeText("927417");
@@ -67,6 +80,9 @@ export default function SettingsPage() {
     
     const handleNicknameChange = () => {
         setNickname(tempNickname);
+        if (typeof window !== 'undefined') {
+            localStorage.setItem('nickname', tempNickname);
+        }
         toast({
             title: "Success",
             description: "Your nickname has been updated.",
@@ -76,7 +92,6 @@ export default function SettingsPage() {
     const handleAvatarFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
-            setTempAvatarFile(file);
             const reader = new FileReader();
             reader.onloadend = () => {
                 setPreviewAvatarUrl(reader.result as string);
@@ -88,6 +103,9 @@ export default function SettingsPage() {
     const handleSaveAvatar = () => {
         if (previewAvatarUrl) {
             setAvatarUrl(previewAvatarUrl);
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('avatarUrl', previewAvatarUrl);
+            }
             toast({
                 title: "Avatar updated",
                 description: "Your new avatar has been saved.",
@@ -114,7 +132,7 @@ export default function SettingsPage() {
                                     alt="User Avatar"
                                     width={64}
                                     height={64}
-                                    className="rounded-full"
+                                    className="rounded-full object-cover aspect-square"
                                     data-ai-hint="woman smoking"
                                 />
                                  <span className="font-semibold text-lg">{nickname}</span>
@@ -139,7 +157,7 @@ export default function SettingsPage() {
                                           alt="Avatar preview"
                                           width={128}
                                           height={128}
-                                          className="rounded-full"
+                                          className="rounded-full object-cover aspect-square"
                                         />
                                         <Input
                                             id="avatar-upload"

@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -80,6 +81,21 @@ const ServiceCenterItem = ({ icon, text, onClick }: { icon: React.ReactNode, tex
 
 export default function AccountPage() {
     const router = useRouter();
+    const [nickname, setNickname] = useState("DEVIL47K");
+    const [avatarUrl, setAvatarUrl] = useState("https://placehold.co/80x80.png");
+
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const storedNickname = localStorage.getItem('nickname');
+            const storedAvatar = localStorage.getItem('avatarUrl');
+            if (storedNickname) {
+                setNickname(storedNickname);
+            }
+            if (storedAvatar) {
+                setAvatarUrl(storedAvatar);
+            }
+        }
+    }, []);
 
     const handleLogout = () => {
         if (typeof window !== 'undefined') {
@@ -94,16 +110,16 @@ export default function AccountPage() {
             <header className="p-4 bg-destructive/10">
                 <div className="flex items-center gap-4">
                     <Image 
-                        src="https://placehold.co/80x80.png" 
+                        src={avatarUrl}
                         alt="User Avatar"
                         width={64}
                         height={64}
-                        className="rounded-full border-2 border-white"
+                        className="rounded-full border-2 border-white object-cover aspect-square"
                         data-ai-hint="woman"
                     />
                     <div>
                         <div className="flex items-center gap-2">
-                            <h1 className="text-lg font-bold">DEVIL47K</h1>
+                            <h1 className="text-lg font-bold">{nickname}</h1>
                             <Badge className="bg-yellow-400 text-black">
                                 <ShieldCheck className="h-3 w-3 mr-1" />
                                 VIP1
