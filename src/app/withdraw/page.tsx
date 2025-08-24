@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { ChevronLeft, Banknote } from 'lucide-react';
+import { ChevronLeft, Banknote, Lock } from 'lucide-react';
 
 const bankOptions = [
   "State Bank of India",
@@ -41,10 +41,11 @@ export default function WithdrawPage() {
     const [accountNumber, setAccountNumber] = useState('');
     const [accountHolderName, setAccountHolderName] = useState('');
     const [ifscCode, setIfscCode] = useState('');
+    const [password, setPassword] = useState('');
     const [amount, setAmount] = useState('');
 
     const handleWithdraw = () => {
-        if (!bankName || !accountNumber || !accountHolderName || !ifscCode || !amount) {
+        if (!bankName || !accountNumber || !accountHolderName || !ifscCode || !amount || !password) {
             toast({
                 variant: "destructive",
                 title: "Missing Information",
@@ -127,6 +128,20 @@ export default function WithdrawPage() {
                             />
                         </div>
                         <div className="space-y-2">
+                            <Label htmlFor="password">Login Password</Label>
+                             <div className="relative">
+                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input 
+                                    id="password"
+                                    type="password" 
+                                    placeholder="Enter your login password" 
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="pl-10"
+                                />
+                            </div>
+                        </div>
+                        <div className="space-y-2">
                             <Label htmlFor="amount">Amount</Label>
                             <Input 
                                 id="amount"
@@ -146,5 +161,3 @@ export default function WithdrawPage() {
         </div>
     );
 }
-
-    
