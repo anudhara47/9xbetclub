@@ -57,7 +57,7 @@ export default function WinGoPage() {
                 <Button variant="ghost" size="icon" className="text-destructive" onClick={() => router.back()}>
                     <ChevronLeft className="h-6 w-6" />
                 </Button>
-                <h1 className="text-xl font-bold text-destructive">91 CLUB</h1>
+                <h1 className="text-xl font-bold text-destructive">9xbetclub</h1>
                 <div className="flex items-center gap-2">
                      <Button variant="ghost" size="icon" className="text-destructive">
                         <Headset className="h-6 w-6" />
