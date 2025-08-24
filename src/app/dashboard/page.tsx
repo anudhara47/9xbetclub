@@ -246,7 +246,7 @@ export default function Dashboard() {
 
             <footer className="fixed bottom-0 left-0 right-0 bg-card border-t border-primary/20 shadow-lg p-2 z-20">
                 <div className="flex justify-around items-center">
-                    <Button variant="ghost" className="flex flex-col h-auto items-center text-primary">
+                    <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground" onClick={() => router.push('/dashboard')}>
                         <Home className="h-6 w-6" />
                         <span className="text-xs mt-1">Home</span>
                     </Button>
@@ -262,7 +262,7 @@ export default function Dashboard() {
                         <DollarSign className="h-6 w-6" />
                         <span className="text-xs mt-1">Promotion</span>
                     </Button>
-                    <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground">
+                    <Button variant="ghost" className="flex flex-col h-auto items-center text-primary" onClick={() => router.push('/account')}>
                         <User className="h-6 w-6" />
                         <span className="text-xs mt-1">Account</span>
                     </Button>

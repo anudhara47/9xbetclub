@@ -1,0 +1,185 @@
+"use client";
+
+import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { 
+    Home, 
+    Award, 
+    Gift, 
+    DollarSign, 
+    User, 
+    ChevronRight, 
+    RefreshCw, 
+    Copy,
+    ShieldCheck,
+    Wallet,
+    Landmark,
+    ArrowDownToLine,
+    ArrowUpFromLine,
+    History,
+    ListCollapse,
+    Bell,
+    BarChart3,
+    Languages,
+    MessageCircle
+} from 'lucide-react';
+
+const IconCard = ({ icon, text }: { icon: React.ReactNode, text: string }) => (
+    <div className="flex flex-col items-center gap-2">
+        {icon}
+        <span className="text-xs font-medium">{text}</span>
+    </div>
+);
+
+const HistoryCard = ({ icon, title, subtitle }: { icon: React.ReactNode, title: string, subtitle: string }) => (
+    <Card className="bg-card/80">
+        <CardContent className="p-4 flex items-center gap-4">
+            {icon}
+            <div>
+                <p className="font-semibold text-sm">{title}</p>
+                <p className="text-xs text-muted-foreground">{subtitle}</p>
+            </div>
+        </CardContent>
+    </Card>
+);
+
+const ListItem = ({ icon, title, rightContent, hasBadge }: { icon: React.ReactNode, title: string, rightContent: React.ReactNode, hasBadge?: boolean }) => (
+    <div className="flex items-center justify-between p-4 bg-card/80 rounded-lg">
+        <div className="flex items-center gap-3">
+            {icon}
+            <span className="font-medium text-sm">{title}</span>
+        </div>
+        <div className="flex items-center gap-2">
+            {hasBadge && <Badge variant="destructive" className="h-5 w-5 p-0 flex items-center justify-center">13</Badge>}
+            {rightContent}
+        </div>
+    </div>
+);
+
+export default function AccountPage() {
+    const router = useRouter();
+
+    return (
+        <div className="bg-background text-foreground min-h-screen font-body pb-24">
+            
+            <header className="p-4 bg-destructive/10">
+                <div className="flex items-center gap-4">
+                    <Image 
+                        src="https://placehold.co/80x80.png" 
+                        alt="User Avatar"
+                        width={64}
+                        height={64}
+                        className="rounded-full border-2 border-white"
+                        data-ai-hint="woman"
+                    />
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <h1 className="text-lg font-bold">DEVIL47K</h1>
+                            <Badge className="bg-yellow-400 text-black">
+                                <ShieldCheck className="h-3 w-3 mr-1" />
+                                VIP1
+                            </Badge>
+                        </div>
+                        <div className="flex items-center gap-2 mt-1 text-xs bg-orange-400/80 text-white px-2 py-1 rounded-full">
+                            <span>UID: 927417</span>
+                            <Copy className="h-3 w-3 cursor-pointer" />
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">Last login: 2025-08-24 20:41:27</p>
+                    </div>
+                </div>
+            </header>
+
+            <main className="p-4 space-y-6">
+                <Card className="bg-gradient-to-r from-red-400 to-red-500 text-white rounded-2xl -mt-16 mx-2 shadow-lg">
+                    <CardContent className="p-4">
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <p className="text-sm opacity-90">Total balance</p>
+                                <p className="text-2xl font-bold flex items-center gap-2">
+                                    ₹267.97
+                                    <RefreshCw className="h-4 w-4 cursor-pointer" />
+                                </p>
+                            </div>
+                            <Button variant="secondary" className="bg-white/90 text-destructive hover:bg-white rounded-full">Enter wallet</Button>
+                        </div>
+                        <div className="grid grid-cols-4 gap-4 text-center mt-4">
+                            <IconCard icon={<Wallet className="h-6 w-6 text-white/90"/>} text="ARWallet" />
+                            <IconCard icon={<ArrowDownToLine className="h-6 w-6 text-white/90"/>} text="Deposit" />
+                            <IconCard icon={<ArrowUpFromLine className="h-6 w-6 text-white/90"/>} text="Withdraw" />
+                            <IconCard icon={<Crown className="h-6 w-6 text-white/90"/>} text="VIP" />
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <div className="grid grid-cols-2 gap-4">
+                    <HistoryCard icon={<History className="h-6 w-6 text-primary"/>} title="Game History" subtitle="My game history" />
+                    <HistoryCard icon={<ListCollapse className="h-6 w-6 text-primary"/>} title="Transaction" subtitle="My transaction history" />
+                    <HistoryCard icon={<Landmark className="h-6 w-6 text-primary"/>} title="Deposit" subtitle="My deposit history" />
+                    <HistoryCard icon={<Wallet className="h-6 w-6 text-primary"/>} title="Withdraw" subtitle="My withdraw history" />
+                </div>
+                
+                <div className="space-y-3">
+                    <ListItem 
+                        icon={<Bell className="h-5 w-5 text-primary" />} 
+                        title="Notification"
+                        rightContent={<ChevronRight className="h-5 w-5 text-muted-foreground" />}
+                        hasBadge={true}
+                    />
+                    <ListItem 
+                        icon={<Gift className="h-5 w-5 text-primary" />} 
+                        title="Gifts"
+                        rightContent={<ChevronRight className="h-5 w-5 text-muted-foreground" />}
+                    />
+                     <ListItem 
+                        icon={<BarChart3 className="h-5 w-5 text-primary" />} 
+                        title="Game statistics"
+                        rightContent={<ChevronRight className="h-5 w-5 text-muted-foreground" />}
+                    />
+                     <ListItem 
+                        icon={<Languages className="h-5 w-5 text-primary" />} 
+                        title="Language"
+                        rightContent={
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm text-muted-foreground">English</span>
+                                <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                            </div>
+                        }
+                    />
+                </div>
+                 <div className="fixed bottom-24 right-4 z-20">
+                    <Button variant="destructive" size="icon" className="rounded-full h-12 w-12 shadow-lg">
+                        <MessageCircle className="h-6 w-6" />
+                    </Button>
+                </div>
+            </main>
+
+            <footer className="fixed bottom-0 left-0 right-0 bg-card border-t border-primary/20 shadow-lg p-2 z-20">
+                <div className="flex justify-around items-center">
+                    <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground" onClick={() => router.push('/dashboard')}>
+                        <Home className="h-6 w-6" />
+                        <span className="text-xs mt-1">Home</span>
+                    </Button>
+                    <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground">
+                        <Award className="h-6 w-6" />
+                        <span className="text-xs mt-1">Activity</span>
+                    </Button>
+                    <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground">
+                        <Gift className="h-6 w-6" />
+                        <span className="text-xs mt-1">Gifts</span>
+                    </Button>
+                    <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground">
+                        <DollarSign className="h-6 w-6" />
+                        <span className="text-xs mt-1">Promotion</span>
+                    </Button>
+                    <Button variant="ghost" className="flex flex-col h-auto items-center text-primary" onClick={() => router.push('/account')}>
+                        <User className="h-6 w-6" />
+                        <span className="text-xs mt-1">Account</span>
+                    </Button>
+                </div>
+            </footer>
+        </div>
+    );
+}
