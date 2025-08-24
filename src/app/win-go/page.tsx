@@ -12,6 +12,7 @@ import { ChevronLeft, Wallet, RefreshCw, Volume2, HelpCircle, History, Headset, 
 import { CountdownTimer } from '@/components/ui/countdown-timer';
 import { NumberBall } from '@/components/ui/number-ball';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 const gameModes = [
     { id: '30s', name: 'WinGo 30sec' },
@@ -339,10 +340,43 @@ export default function WinGoPage() {
                 <Card className="rounded-2xl shadow-lg border-destructive/20 bg-destructive/10 text-destructive-foreground">
                     <CardContent className="p-4 flex justify-between items-center">
                         <div>
-                            <Button variant="outline" size="sm" className="rounded-full bg-destructive/20 border-destructive/30 text-destructive-foreground mb-2 text-xs">
-                                <HelpCircle className="h-4 w-4 mr-1" />
-                                How to play
-                            </Button>
+                             <Dialog>
+                                <DialogTrigger asChild>
+                                    <Button variant="outline" size="sm" className="rounded-full bg-destructive/20 border-destructive/30 text-destructive-foreground mb-2 text-xs">
+                                        <HelpCircle className="h-4 w-4 mr-1" />
+                                        How to play
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>How to Play Win Go</DialogTitle>
+                                    </DialogHeader>
+                                    <div className="space-y-4 text-sm text-muted-foreground">
+                                        <p>Win Go is a fast-paced lottery-style game where you predict the outcome of a number draw from 0-9.</p>
+                                        <div>
+                                            <h3 className="font-semibold text-foreground mb-2">1. Betting on Colors</h3>
+                                            <ul className="list-disc list-inside space-y-1">
+                                                <li><span className="font-bold text-green-500">Green:</span> If the winning number is 1, 3, 7, or 9. Payout: 2x.</li>
+                                                <li><span className="font-bold text-red-500">Red:</span> If the winning number is 2, 4, 6, or 8. Payout: 2x.</li>
+                                                <li><span className="font-bold text-violet-500">Violet:</span> If the winning number is 0 or 5. Payout: 4.5x.</li>
+                                                <li>If you bet on Green and the result is 5, you get 1.5x. If you bet on Red and the result is 0, you get 1.5x.</li>
+                                            </ul>
+                                        </div>
+                                         <div>
+                                            <h3 className="font-semibold text-foreground mb-2">2. Betting on Numbers</h3>
+                                            <p>If you bet on a specific number from 0 to 9 and it is the winning number, you get a 9x payout.</p>
+                                        </div>
+                                         <div>
+                                            <h3 className="font-semibold text-foreground mb-2">3. Betting on Size</h3>
+                                            <ul className="list-disc list-inside space-y-1">
+                                                <li><span className="font-bold text-orange-500">Big:</span> If the winning number is 5, 6, 7, 8, or 9. Payout: 2x.</li>
+                                                <li><span className="font-bold text-blue-500">Small:</span> If the winning number is 0, 1, 2, 3, or 4. Payout: 2x.</li>
+                                            </ul>
+                                        </div>
+                                         <p className="font-semibold text-center text-foreground pt-2">Place your bets before the timer runs out. Good luck!</p>
+                                    </div>
+                                </DialogContent>
+                            </Dialog>
                             <div className="font-semibold text-sm">WinGo {selectedGameMode}</div>
                             <div className="flex gap-1 mt-2">
                                 {gameHistory.slice(0, 5).map((result, i) => (
