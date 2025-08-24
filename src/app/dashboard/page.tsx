@@ -9,8 +9,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeftRight, ChevronLeft, ChevronRight, Crown, Download, Flame, Gamepad2, Gift, Home, Clapperboard, Fish, DollarSign, User, Award, RefreshCw, Star, Trophy, BarChart2, MessageCircle, Dot, Plane, Rocket, Dices, Coins, Puzzle, Ticket } from 'lucide-react';
 
-const GameCard = ({ icon, title, subtext }: { icon: React.ReactNode, title: string, subtext: string }) => (
-    <Card className="overflow-hidden border-2 border-primary/20 bg-card/80">
+const GameCard = ({ icon, title, subtext, onClick }: { icon: React.ReactNode, title: string, subtext: string, onClick?: () => void }) => (
+    <Card className="overflow-hidden border-2 border-primary/20 bg-card/80" onClick={onClick}>
         <CardContent className="p-0">
             <div className="flex items-center justify-center h-32 bg-secondary/20 text-primary">
                 {icon}
@@ -228,7 +228,7 @@ export default function Dashboard() {
                              <h2 className="text-lg font-semibold flex items-center">Lottery</h2>
                              <p className="text-sm text-muted-foreground mb-4">The games are independently developed by our team, fun, fair, and safe</p>
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                               <GameCard icon={<Rocket size={48} />} title="WIN GO" subtext="Lottery" />
+                               <GameCard icon={<Rocket size={48} />} title="WIN GO" subtext="Lottery" onClick={() => router.push('/win-go')}/>
                                <GameCard icon={<Dices size={48} />} title="K3" subtext="Lottery" />
                                <GameCard icon={<Dices size={48} />} title="5D" subtext="Lottery" />
                                <GameCard icon={<Coins size={48} />} title="TRX WIN" subtext="Lottery" />
