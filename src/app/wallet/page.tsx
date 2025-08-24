@@ -88,7 +88,7 @@ export default function WalletPage() {
 
                 <div className="grid grid-cols-4 gap-4 text-center">
                     <ActionIcon icon={<Image src="https://placehold.co/48x48.png" alt="deposit" width={28} height={28} data-ai-hint="wallet icon"/>} text="Deposit" onClick={() => router.push('/deposit')}/>
-                    <ActionIcon icon={<Image src="https://placehold.co/48x48.png" alt="withdraw" width={28} height={28} data-ai-hint="card icon"/>} text="Withdraw"/>
+                    <ActionIcon icon={<Image src="https://placehold.co/48x48.png" alt="withdraw" width={28} height={28} data-ai-hint="card icon"/>} text="Withdraw" onClick={() => router.push('/withdraw')}/>
                     <ActionIcon icon={<Image src="https://placehold.co/48x48.png" alt="deposit history" width={28} height={28} data-ai-hint="document icon"/>} text="Deposit history"/>
                     <ActionIcon icon={<Image src="https://placehold.co/48x48.png" alt="withdrawal history" width={28} height={28} data-ai-hint="money history"/>} text="Withdrawal history"/>
                 </div>

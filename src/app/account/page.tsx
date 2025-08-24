@@ -278,7 +278,7 @@ export default function AccountPage() {
                         <div className="grid grid-cols-4 gap-4 text-center mt-4">
                             <IconCard icon={<Wallet className="h-6 w-6 text-white/90"/>} text={t.arWallet} />
                             <IconCard icon={<ArrowDownToLine className="h-6 w-6 text-white/90"/>} text={t.deposit} onClick={() => router.push('/deposit')} />
-                            <IconCard icon={<ArrowUpFromLine className="h-6 w-6 text-white/90"/>} text={t.withdraw} />
+                            <IconCard icon={<ArrowUpFromLine className="h-6 w-6 text-white/90"/>} text={t.withdraw} onClick={() => router.push('/withdraw')} />
                             <IconCard icon={<Crown className="h-6 w-6 text-white/90"/>} text={t.vip} />
                         </div>
                     </CardContent>
@@ -394,3 +394,5 @@ export default function AccountPage() {
         </div>
     );
 }
+
+    

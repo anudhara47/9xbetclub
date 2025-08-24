@@ -187,7 +187,7 @@ export default function Dashboard() {
                             ₹{balance.toFixed(2)}
                         </div>
                         <div className="grid grid-cols-2 gap-3 mt-4">
-                            <Button className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white shadow-lg">
+                            <Button className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white shadow-lg" onClick={() => router.push('/withdraw')}>
                                 <ArrowLeftRight className="mr-2 h-4 w-4" /> Withdraw
                             </Button>
                             <Button className="bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg" onClick={() => router.push('/deposit')}>
@@ -234,7 +234,7 @@ export default function Dashboard() {
                         </div>
 
                         <div className="mt-8">
-                             <h2 className="text-lg font-semibold flex items-center mb-2">Lottery</h2>
+                             <h2 className="text-lg font-semibold flex items-center">Lottery</h2>
                              <p className="text-sm text-muted-foreground mb-4">The games are independently developed by our team, fun, fair, and safe</p>
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                <GameCard icon={<Rocket size={48} />} title="WIN GO" subtext="Lottery" />
@@ -354,5 +354,7 @@ export default function Dashboard() {
         </div>
     );
 }
+
+    
 
     
