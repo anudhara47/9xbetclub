@@ -116,7 +116,7 @@ export default function Dashboard() {
 
             <main className="pb-24">
                 <Tabs defaultValue="lobby" className="w-full">
-                    <TabsList className="grid w-full grid-cols-5 bg-card/80 backdrop-blur-sm sticky top-0 z-10 rounded-none">
+                    <TabsList className="flex justify-center w-full bg-card/80 backdrop-blur-sm sticky top-0 z-10 rounded-none overflow-x-auto">
                         <TabsTrigger value="lobby"><Flame className="mr-1 h-4 w-4" />Lobby</TabsTrigger>
                         <TabsTrigger value="mini-game"><Gamepad2 className="mr-1 h-4 w-4" />Mini game</TabsTrigger>
                         <TabsTrigger value="slots"><Clapperboard className="mr-1 h-4 w-4" />Slots</TabsTrigger>
@@ -254,9 +254,9 @@ export default function Dashboard() {
                         <Award className="h-6 w-6" />
                         <span className="text-xs mt-1">Activity</span>
                     </Button>
-                    <Button variant="ghost" className="flex flex-col h-auto items-center scale-125 -translate-y-3 bg-red-500 text-white rounded-full shadow-lg w-16 h-16 border-4 border-background">
-                         <span className="text-lg font-bold">GO</span>
-                         <span className="text-xs">Get ₹500</span>
+                    <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground">
+                        <Gift className="h-6 w-6" />
+                        <span className="text-xs mt-1">Gifts</span>
                     </Button>
                     <Button variant="ghost" className="flex flex-col h-auto items-center text-muted-foreground">
                         <DollarSign className="h-6 w-6" />
@@ -270,4 +270,5 @@ export default function Dashboard() {
             </footer>
         </div>
     );
-}
+
+    
