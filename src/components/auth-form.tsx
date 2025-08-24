@@ -25,7 +25,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { Mail, Lock, User, Loader2 } from 'lucide-react';
+import { Mail, Lock, User, Loader2, CheckCircle2 } from 'lucide-react';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -41,6 +41,7 @@ const registerSchema = z.object({
 export function AuthForm() {
   const [isLogin, setIsLogin] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
@@ -56,26 +57,20 @@ export function AuthForm() {
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
-    // Simulate network delay
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
     try {
+      setIsSuccess(true);
       if (isLogin) {
-        toast({
-          title: 'Login Successful',
-          description: "Welcome back! Redirecting to your dashboard.",
-        });
-        // In a real app, you'd get a token from your backend
         if (typeof window !== 'undefined') {
           localStorage.setItem('authToken', 'dummy-secret-token');
         }
-        router.push('/dashboard');
+        setTimeout(() => router.push('/dashboard'), 1000);
       } else {
-        toast({
-          title: 'Registration Successful',
-          description: 'Your account has been created. Please log in.',
-        });
-        toggleForm();
+        setTimeout(() => {
+          toggleForm();
+          setIsSuccess(false);
+        }, 1000);
       }
     } catch (error) {
       toast({
@@ -83,7 +78,6 @@ export function AuthForm() {
         title: 'An error occurred',
         description: error instanceof Error ? error.message : "Something went wrong.",
       });
-    } finally {
       setIsLoading(false);
     }
   };
@@ -92,6 +86,7 @@ export function AuthForm() {
     startTransition(() => {
         setIsLogin((prev) => !prev);
         form.reset();
+        setIsLoading(false);
     });
   };
 
@@ -161,10 +156,13 @@ export function AuthForm() {
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
             <Button type="submit" className="w-full" disabled={isLoading || isPending}>
-              {(isLoading || isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isLogin ? 'Login' : 'Create Account'}
+              {isLoading && !isSuccess && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isSuccess && <CheckCircle2 className="mr-2 h-4 w-4 text-green-500" />}
+              {!isLoading && !isSuccess && (isLogin ? 'Login' : 'Create Account')}
+               {isLoading && !isSuccess && 'Processing...'}
+               {isSuccess && (isLogin ? 'Success' : 'Account Created')}
             </Button>
-            <Button variant="link" type="button" onClick={toggleForm} className="text-sm font-normal text-muted-foreground" disabled={isPending}>
+            <Button variant="link" type="button" onClick={toggleForm} className="text-sm font-normal text-muted-foreground" disabled={isLoading || isPending}>
               {isLogin ? "Don't have an account? Sign up" : 'Already have an account? Login'}
             </Button>
           </CardFooter>
