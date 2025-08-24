@@ -67,8 +67,8 @@ const ListItem = ({ icon, title, rightContent, hasBadge }: { icon: React.ReactNo
     </div>
 );
 
-const ServiceCenterItem = ({ icon, text }: { icon: React.ReactNode, text: string }) => (
-    <div className="flex flex-col items-center gap-2">
+const ServiceCenterItem = ({ icon, text, onClick }: { icon: React.ReactNode, text: string, onClick?: () => void }) => (
+    <div className="flex flex-col items-center gap-2" onClick={onClick}>
         <div className="h-10 w-10 flex items-center justify-center bg-destructive/10 rounded-lg text-destructive">
             {icon}
         </div>
@@ -180,7 +180,7 @@ export default function AccountPage() {
                         <CardTitle className="text-base font-semibold">Service center</CardTitle>
                     </CardHeader>
                     <CardContent className="grid grid-cols-3 gap-y-6 gap-x-4 p-4 pt-0">
-                        <ServiceCenterItem icon={<Settings className="h-6 w-6" />} text="Settings" />
+                        <ServiceCenterItem icon={<Settings className="h-6 w-6" />} text="Settings" onClick={() => router.push('/settings')} />
                         <ServiceCenterItem icon={<FileText className="h-6 w-6" />} text="Feedback" />
                         <ServiceCenterItem icon={<Megaphone className="h-6 w-6" />} text="Announcement" />
                         <ServiceCenterItem icon={<Smile className="h-6 w-6" />} text="Customer Service" />
