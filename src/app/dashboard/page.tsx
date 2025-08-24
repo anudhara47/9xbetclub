@@ -116,6 +116,18 @@ export default function Dashboard() {
     const router = useRouter();
     const [winnings, setWinnings] = useState<Winning[]>(allWinnings.slice(0, 10));
     const [leaderboard, setLeaderboard] = useState<LeaderboardUser[]>(initialLeaderboard);
+    const [balance, setBalance] = useState(267.97);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+
+    const handleRefreshBalance = () => {
+        if (isRefreshing) return;
+        setIsRefreshing(true);
+        setTimeout(() => {
+            const newBalance = Math.random() * 100 + 200;
+            setBalance(newBalance);
+            setIsRefreshing(false);
+        }, 1500);
+    };
 
     useEffect(() => {
         let currentIndex = 10;
@@ -166,10 +178,13 @@ export default function Dashboard() {
                     <CardContent className="p-4">
                         <div className="flex justify-between items-center text-sm text-muted-foreground">
                             <span>Wallet balance</span>
-                            <RefreshCw className="h-4 w-4 cursor-pointer" />
+                            <RefreshCw 
+                                className={`h-4 w-4 cursor-pointer ${isRefreshing ? 'animate-spin' : ''}`}
+                                onClick={handleRefreshBalance}
+                            />
                         </div>
                         <div className="text-2xl font-bold text-foreground mt-1">
-                            ₹267.97
+                            ₹{balance.toFixed(2)}
                         </div>
                         <div className="grid grid-cols-2 gap-3 mt-4">
                             <Button className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white shadow-lg">
@@ -338,4 +353,5 @@ export default function Dashboard() {
             </footer>
         </div>
     );
-}
+
+    
