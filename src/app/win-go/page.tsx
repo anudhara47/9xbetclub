@@ -211,33 +211,27 @@ export default function WinGoPage() {
                 </div>
             </header>
 
-            <main className="p-4 space-y-4">
-                <Card className="shadow-lg rounded-2xl overflow-hidden">
-                    <CardContent className="p-4 bg-card">
-                         <div className="flex justify-between items-center text-sm text-muted-foreground">
-                            <span>Wallet balance</span>
-                         </div>
-                         <div className="flex justify-between items-center">
-                            <div className="text-2xl font-bold text-foreground mt-1 flex items-center gap-2">
-                                <Wallet className="h-5 w-5 text-destructive" />
-                                <span>₹{balance.toFixed(2)}</span>
-                                <RefreshCw 
-                                    className={`h-4 w-4 cursor-pointer ${isRefreshing ? 'animate-spin' : ''}`}
-                                    onClick={handleRefreshBalance}
-                                />
-                            </div>
-                         </div>
-                        <div className="grid grid-cols-2 gap-3 mt-4">
-                            <Button className="bg-destructive/80 text-destructive-foreground shadow-lg rounded-full" onClick={() => router.push('/withdraw')}>
-                                Withdraw
-                            </Button>
-                            <Button className="bg-green-500/80 text-white shadow-lg rounded-full" onClick={() => router.push('/deposit')}>
-                                Deposit
-                            </Button>
-                        </div>
-                    </CardContent>
-                </Card>
+            <div className="flex flex-col items-center py-4">
+                <span className="text-sm text-yellow-500">Wallet balance</span>
+                <div className="text-2xl font-bold text-yellow-500 mt-1 flex items-center gap-2">
+                    <Wallet className="h-5 w-5" />
+                    <span>₹{balance.toFixed(2)}</span>
+                    <RefreshCw 
+                        className={`h-4 w-4 cursor-pointer ${isRefreshing ? 'animate-spin' : ''}`}
+                        onClick={handleRefreshBalance}
+                    />
+                </div>
+                <div className="grid grid-cols-2 gap-3 mt-4 w-full px-4">
+                    <Button className="bg-destructive/80 text-destructive-foreground shadow-lg rounded-full" onClick={() => router.push('/withdraw')}>
+                        Withdraw
+                    </Button>
+                    <Button className="bg-green-500/80 text-white shadow-lg rounded-full" onClick={() => router.push('/deposit')}>
+                        Deposit
+                    </Button>
+                </div>
+            </div>
 
+            <main className="p-4 pt-0 space-y-4">
                 <div className="flex items-center justify-between bg-card p-2 rounded-full shadow-md">
                     <Button variant="ghost" size="icon" className="rounded-full">
                         <Volume2 className="h-5 w-5" />
