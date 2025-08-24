@@ -54,20 +54,23 @@ const IconCard = ({ icon, text, onClick }: { icon: React.ReactNode, text: string
     </div>
 );
 
-const HistoryCard = ({ icon, title, subtitle }: { icon: React.ReactNode, title: string, subtitle: string }) => (
-    <Card className="bg-card/80">
-        <CardContent className="p-4 flex items-center gap-4">
-            {icon}
-            <div>
-                <p className="font-semibold text-sm">{title}</p>
-                <p className="text-xs text-muted-foreground">{subtitle}</p>
+const HistoryButton = ({ icon, title, subtitle, onClick }: { icon: React.ReactNode, title: string, subtitle: string, onClick?: () => void }) => (
+    <button onClick={onClick} className="w-full p-1 rounded-xl bg-gradient-to-br from-purple-500/80 to-indigo-600/80 shadow-lg hover:shadow-xl transition-all duration-300">
+        <div className="bg-card/80 backdrop-blur-sm rounded-lg p-4 flex items-center gap-4 h-full">
+             <div className="flex-shrink-0 text-primary">
+                {icon}
             </div>
-        </CardContent>
-    </Card>
+            <div>
+                <p className="font-semibold text-sm text-left">{title}</p>
+                <p className="text-xs text-muted-foreground text-left">{subtitle}</p>
+            </div>
+        </div>
+    </button>
 );
 
+
 const ListItem = ({ icon, title, rightContent, hasBadge, onClick }: { icon: React.ReactNode, title: string, rightContent: React.ReactNode, hasBadge?: boolean, onClick?: () => void }) => (
-    <div className="flex items-center justify-between p-4 bg-card/80 rounded-lg" onClick={onClick}>
+    <button onClick={onClick} className="w-full flex items-center justify-between p-4 bg-card/80 rounded-lg shadow-md hover:bg-card/90 transition-colors duration-200">
         <div className="flex items-center gap-3">
             {icon}
             <span className="font-medium text-sm">{title}</span>
@@ -76,16 +79,16 @@ const ListItem = ({ icon, title, rightContent, hasBadge, onClick }: { icon: Reac
             {hasBadge && <Badge variant="destructive" className="h-5 w-5 p-0 flex items-center justify-center">5</Badge>}
             {rightContent}
         </div>
-    </div>
+    </button>
 );
 
 const ServiceCenterItem = ({ icon, text, onClick }: { icon: React.ReactNode, text: string, onClick?: () => void }) => (
-    <div className="flex flex-col items-center gap-2" onClick={onClick}>
-        <div className="h-10 w-10 flex items-center justify-center bg-destructive/10 rounded-lg text-destructive">
+    <button onClick={onClick} className="flex flex-col items-center gap-2 group">
+        <div className="h-12 w-12 flex items-center justify-center bg-destructive/10 rounded-lg text-destructive group-hover:bg-destructive/20 group-hover:scale-105 transition-all duration-200">
             {icon}
         </div>
         <span className="text-xs font-medium text-muted-foreground">{text}</span>
-    </div>
+    </button>
 );
 
 const translations = {
@@ -285,10 +288,10 @@ export default function AccountPage() {
                 </Card>
 
                 <div className="grid grid-cols-2 gap-4">
-                    <HistoryCard icon={<History className="h-6 w-6 text-primary"/>} title={t.gameHistory} subtitle={t.myGameHistory} />
-                    <HistoryCard icon={<ListCollapse className="h-6 w-6 text-primary"/>} title={t.transaction} subtitle={t.myTransactionHistory} />
-                    <HistoryCard icon={<Landmark className="h-6 w-6 text-primary"/>} title={t.depositHistory} subtitle={t.myDepositHistory} />
-                    <HistoryCard icon={<Wallet className="h-6 w-6 text-primary"/>} title={t.withdrawHistory} subtitle={t.myWithdrawHistory} />
+                    <HistoryButton icon={<History className="h-6 w-6"/>} title={t.gameHistory} subtitle={t.myGameHistory} />
+                    <HistoryButton icon={<ListCollapse className="h-6 w-6"/>} title={t.transaction} subtitle={t.myTransactionHistory} />
+                    <HistoryButton icon={<Landmark className="h-6 w-6"/>} title={t.depositHistory} subtitle={t.myDepositHistory} />
+                    <HistoryButton icon={<Wallet className="h-6 w-6"/>} title={t.withdrawHistory} subtitle={t.myWithdrawHistory} />
                 </div>
                 
                 <div className="space-y-3">
@@ -341,7 +344,7 @@ export default function AccountPage() {
                     </Dialog>
                 </div>
 
-                <Card className="bg-card/80">
+                <Card className="bg-card/80 shadow-lg">
                     <CardHeader>
                         <CardTitle className="text-base font-semibold">{t.serviceCenter}</CardTitle>
                     </CardHeader>
@@ -355,7 +358,7 @@ export default function AccountPage() {
                     </CardContent>
                 </Card>
 
-                <Button variant="outline" className="w-full bg-card/80 border-primary/20" onClick={handleLogout}>
+                <Button variant="destructive" className="w-full bg-gradient-to-r from-red-500 to-red-700 shadow-lg h-12" onClick={handleLogout}>
                     <LogOut className="h-5 w-5 mr-2" />
                     {t.logout}
                 </Button>
@@ -394,5 +397,3 @@ export default function AccountPage() {
         </div>
     );
 }
-
-    
