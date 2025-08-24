@@ -19,32 +19,34 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast";
-import { ChevronLeft, ChevronRight, Copy, Lock, Mail, Info, MessageCircle, Edit, Upload } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, Lock, Mail, Info, MessageCircle, Upload } from 'lucide-react';
 
 const SettingsListItem = ({ leftContent, rightContent, onRightClick }: { leftContent: React.ReactNode, rightContent: React.ReactNode, onRightClick?: () => void }) => (
-    <div className="flex items-center justify-between p-4 bg-white rounded-lg mb-3 shadow-sm">
+    <button onClick={onRightClick} className="w-full flex items-center justify-between p-4 bg-card/80 rounded-lg shadow-md hover:bg-card/90 transition-colors duration-200">
         <div className="flex items-center gap-3">
             {leftContent}
         </div>
-        <div className="flex items-center gap-2 cursor-pointer" onClick={onRightClick}>
+        <div className="flex items-center gap-2">
             {rightContent}
         </div>
-    </div>
+    </button>
 );
 
 const SecurityListItem = ({ icon, title, rightText, onRightClick }: { icon:React.ReactNode, title:string, rightText:string, onRightClick?: () => void }) => (
-     <div className="flex items-center justify-between p-4 bg-white rounded-lg mb-3 shadow-sm cursor-pointer" onClick={onRightClick}>
-        <div className="flex items-center gap-3">
-            <div className="h-8 w-8 flex items-center justify-center bg-red-100 rounded-full text-destructive">
-                {icon}
+     <button onClick={onRightClick} className="w-full p-1 rounded-xl bg-gradient-to-br from-purple-500/80 to-indigo-600/80 shadow-lg hover:shadow-xl transition-all duration-300">
+        <div className="bg-card/80 backdrop-blur-sm rounded-lg p-4 flex justify-between items-center h-full">
+            <div className="flex items-center gap-3">
+                <div className="h-8 w-8 flex items-center justify-center bg-destructive/20 rounded-full text-destructive">
+                    {icon}
+                </div>
+                <span className="font-semibold text-sm text-foreground">{title}</span>
             </div>
-            <span className="font-medium text-sm text-gray-800">{title}</span>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                {rightText}
+                <ChevronRight className="h-5 w-5" />
+            </div>
         </div>
-        <div className="flex items-center gap-2 text-sm text-gray-500">
-            {rightText}
-            <ChevronRight className="h-5 w-5 text-gray-400" />
-        </div>
-    </div>
+    </button>
 )
 
 export default function SettingsPage() {
@@ -114,7 +116,7 @@ export default function SettingsPage() {
     };
 
     return (
-        <div className="bg-gray-100 text-gray-800 min-h-screen font-sans">
+        <div className="bg-background text-foreground min-h-screen font-body">
             <header className="bg-destructive text-white p-4 flex items-center sticky top-0 z-10 shadow-md">
                 <Button variant="ghost" size="icon" className="mr-2 text-white" onClick={() => router.back()}>
                     <ChevronLeft className="h-6 w-6" />
@@ -123,7 +125,7 @@ export default function SettingsPage() {
             </header>
 
             <main className="p-4 space-y-6">
-                <Card className="bg-white overflow-hidden shadow-sm">
+                <Card className="bg-card/80 overflow-hidden shadow-lg border-primary/20">
                     <CardContent className="p-0">
                         <div className="flex items-center justify-between p-4">
                              <div className="flex items-center gap-4">
@@ -132,16 +134,16 @@ export default function SettingsPage() {
                                     alt="User Avatar"
                                     width={64}
                                     height={64}
-                                    className="rounded-full object-cover aspect-square"
+                                    className="rounded-full object-cover aspect-square border-2 border-primary/50"
                                     data-ai-hint="woman smoking"
                                 />
                                  <span className="font-semibold text-lg">{nickname}</span>
                              </div>
                              <Dialog onOpenChange={(open) => !open && setPreviewAvatarUrl(null)}>
                                 <DialogTrigger asChild>
-                                    <div className="flex items-center gap-2 text-sm text-gray-500 cursor-pointer">
+                                    <div className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer hover:text-primary transition-colors">
                                         Change avatar
-                                        <ChevronRight className="h-5 w-5 text-gray-400" />
+                                        <ChevronRight className="h-5 w-5" />
                                     </div>
                                 </DialogTrigger>
                                 <DialogContent>
@@ -183,13 +185,13 @@ export default function SettingsPage() {
                                 </DialogContent>
                             </Dialog>
                         </div>
-                        <div className="border-t border-gray-200 p-4 flex items-center justify-between">
-                            <span className="text-gray-600">Nickname</span>
+                        <div className="border-t border-border/50 p-4 flex items-center justify-between">
+                            <span className="text-muted-foreground">Nickname</span>
                              <Dialog>
                                 <DialogTrigger asChild>
-                                    <div className="flex items-center gap-2 text-sm cursor-pointer">
-                                        <span>{nickname}</span>
-                                        <ChevronRight className="h-5 w-5 text-gray-400" />
+                                    <div className="flex items-center gap-2 text-sm cursor-pointer hover:text-primary transition-colors">
+                                        <span className="text-foreground">{nickname}</span>
+                                        <ChevronRight className="h-5 w-5 text-muted-foreground" />
                                     </div>
                                 </DialogTrigger>
                                 <DialogContent>
@@ -215,26 +217,25 @@ export default function SettingsPage() {
                                 </DialogContent>
                             </Dialog>
                         </div>
-                         <div className="border-t border-gray-200 p-4 flex items-center justify-between">
-                            <span className="text-gray-600">UID</span>
-                            <div className="flex items-center gap-2 text-sm text-gray-500 cursor-pointer" onClick={handleCopyUID}>
-                                <span>927417</span>
-                                <Copy className="h-4 w-4 text-gray-400" />
+                         <div className="border-t border-border/50 p-4 flex items-center justify-between">
+                            <span className="text-muted-foreground">UID</span>
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer" onClick={handleCopyUID}>
+                                <span className="text-foreground">927417</span>
+                                <Copy className="h-4 w-4" />
                             </div>
                         </div>
                     </CardContent>
                 </Card>
 
                 <div>
-                    <h2 className="text-sm font-semibold text-gray-500 mb-2 flex items-center">
-                        <span className="inline-block w-1 h-4 bg-destructive mr-2"></span>
+                    <h2 className="text-base font-semibold text-foreground mb-3 flex items-center">
                         Security information
                     </h2>
-                     <div className="space-y-1">
+                     <div className="space-y-3">
                         <Dialog>
                             <DialogTrigger asChild>
                                 <div>
-                                    <SecurityListItem icon={<Lock size={20} />} title="Login password" rightText="Edit" />
+                                    <SecurityListItem icon={<Lock size={18} />} title="Login password" rightText="Edit" />
                                 </div>
                             </DialogTrigger>
                             <DialogContent>
@@ -259,7 +260,7 @@ export default function SettingsPage() {
                         <Dialog>
                             <DialogTrigger asChild>
                                 <div>
-                                    <SecurityListItem icon={<Mail size={20} />} title="Bind mailbox" rightText="to bind" />
+                                    <SecurityListItem icon={<Mail size={18} />} title="Bind mailbox" rightText="to bind" />
                                 </div>
                             </DialogTrigger>
                             <DialogContent>
@@ -279,13 +280,13 @@ export default function SettingsPage() {
                                 </DialogFooter>
                             </DialogContent>
                         </Dialog>
-                        <SecurityListItem icon={<Info size={20} />} title="Updated version" rightText="1.0.9" />
+                        <SecurityListItem icon={<Info size={18} />} title="Updated version" rightText="1.0.9" />
                     </div>
                 </div>
 
                 <div className="fixed bottom-10 right-4 z-20">
                     <Button variant="destructive" size="icon" className="rounded-full h-14 w-14 shadow-lg bg-red-500 hover:bg-red-600">
-                         <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-message-circle"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                         <MessageCircle className="h-7 w-7" />
                     </Button>
                 </div>
 
