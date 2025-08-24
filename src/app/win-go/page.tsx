@@ -52,6 +52,9 @@ interface BetHistory extends Bet {
     winnings: number;
 }
 
+type GameHistories = { [key: string]: GameResult[] };
+type BetHistories = { [key: string]: BetHistory[] };
+type PlacedBets = { [key: string]: Bet[] };
 
 export default function WinGoPage() {
     const router = useRouter();
@@ -59,42 +62,69 @@ export default function WinGoPage() {
     const [balance, setBalance] = useState(268.06);
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [selectedGameMode, setSelectedGameMode] = useState('30s');
-    const [gameHistory, setGameHistory] = useState<GameResult[]>([]);
+    
+    const [gameHistories, setGameHistories] = useState<GameHistories>({});
+    const [betHistories, setBetHistories] = useState<BetHistories>({});
+    const [placedBets, setPlacedBets] = useState<PlacedBets>({});
+
     const [selectedBet, setSelectedBet] = useState<{type: BetType | null, value: BetValue | null}>({ type: null, value: null });
     const [betAmount, setBetAmount] = useState(10);
-    const [placedBets, setPlacedBets] = useState<Bet[]>([]);
-    const [betHistory, setBetHistory] = useState<BetHistory[]>([]);
     const [isAwaitingResult, setIsAwaitingResult] = useState(false);
     const [currentTime, setCurrentTime] = useState("");
     const [period, setPeriod] = useState("");
 
-     useEffect(() => {
-        const generateInitialHistory = () => {
+    const getTimerDuration = (mode: string) => {
+        switch(mode) {
+            case '1m': return 60;
+            case '3m': return 180;
+            case '5m': return 300;
+            case '30s':
+            default:
+                return 30;
+        }
+    };
+    
+    const generatePeriodNumber = (mode: string) => {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = (now.getMonth() + 1).toString().padStart(2, '0');
+        const day = now.getDate().toString().padStart(2, '0');
+        const totalSecondsInDay = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        const duration = getTimerDuration(mode);
+        const periodCount = Math.floor(totalSecondsInDay / duration) + 1;
+        return `${year}${month}${day}${periodCount.toString().padStart(5, '0')}`;
+    };
+
+    const initializeHistories = () => {
+        const histories: GameHistories = {};
+        const bets: BetHistories = {};
+        const placed: PlacedBets = {};
+
+        gameModes.forEach(mode => {
             const history = [];
-            const basePeriod = BigInt(generatePeriodNumber()) - 10n;
+            const basePeriod = BigInt(generatePeriodNumber(mode.id)) - 10n;
             for (let i = 9; i >= 0; i--) {
                 history.push({
                     period: (basePeriod + BigInt(i)).toString(),
                     winningNumber: Math.floor(Math.random() * 10),
                 });
             }
-            setGameHistory(history);
-        };
-        generateInitialHistory();
-    }, []);
+            histories[mode.id] = history;
+            bets[mode.id] = [];
+            placed[mode.id] = [];
+        });
 
-    const generatePeriodNumber = () => {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = (now.getMonth() + 1).toString().padStart(2, '0');
-        const day = now.getDate().toString().padStart(2, '0');
-        const totalSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-        const periodCount = Math.floor(totalSeconds / getTimerDuration());
-        return `${year}${month}${day}${periodCount.toString().padStart(5, '0')}`;
+        setGameHistories(histories);
+        setBetHistories(bets);
+        setPlacedBets(placed);
     };
 
     useEffect(() => {
-        setPeriod(generatePeriodNumber());
+        initializeHistories();
+    }, []);
+    
+    useEffect(() => {
+        setPeriod(generatePeriodNumber(selectedGameMode));
         const timer = setInterval(() => {
             const now = new Date();
             const options: Intl.DateTimeFormatOptions = {
@@ -140,11 +170,12 @@ export default function WinGoPage() {
             return;
         }
 
+        const currentPeriod = generatePeriodNumber(selectedGameMode);
         const newBet: Bet = { type: selectedBet.type, value: selectedBet.value, amount: betAmount };
-        const newBetHistoryItem: BetHistory = { ...newBet, period, status: 'Pending', winnings: 0 };
+        const newBetHistoryItem: BetHistory = { ...newBet, period: currentPeriod, status: 'Pending', winnings: 0 };
         
-        setPlacedBets(prev => [...prev, newBet]);
-        setBetHistory(prev => [newBetHistoryItem, ...prev]);
+        setPlacedBets(prev => ({...prev, [selectedGameMode]: [...(prev[selectedGameMode] || []), newBet]}));
+        setBetHistories(prev => ({...prev, [selectedGameMode]: [newBetHistoryItem, ...(prev[selectedGameMode] || [])]}));
         setBalance(prev => prev - betAmount);
         
         toast({
@@ -162,14 +193,18 @@ export default function WinGoPage() {
         const currentPeriod = period;
 
         setTimeout(() => {
-            setGameHistory(prev => [{ period: currentPeriod, winningNumber }, ...prev.slice(0, 9)]);
-
+            setGameHistories(prev => {
+                const newHistory = [{ period: currentPeriod, winningNumber }, ...(prev[selectedGameMode] || [])];
+                return {...prev, [selectedGameMode]: newHistory.slice(0, 10)};
+            });
+            
             let totalWinnings = 0;
-            const updatedBetHistory = [...betHistory];
+            const currentPlacedBets = placedBets[selectedGameMode] || [];
+            const updatedBetHistory = [...(betHistories[selectedGameMode] || [])];
 
-            placedBets.forEach(bet => {
+            currentPlacedBets.forEach(bet => {
                 const isWin = checkWin(bet, winningNumber);
-                const betHistoryIndex = updatedBetHistory.findIndex(b => b.period === currentPeriod && b.value === bet.value && b.amount === bet.amount && b.status === 'Pending');
+                 const betHistoryIndex = updatedBetHistory.findIndex(b => b.period === currentPeriod && b.value === bet.value && b.amount === bet.amount && b.status === 'Pending');
 
                 if (isWin) {
                     const multiplier = getMultiplier(bet);
@@ -192,7 +227,7 @@ export default function WinGoPage() {
                     title: "Congratulations!",
                     description: `You won ₹${totalWinnings.toFixed(2)}!`,
                 });
-            } else if (placedBets.length > 0) {
+            } else if (currentPlacedBets.length > 0) {
                  toast({
                     variant: "destructive",
                     title: "Better Luck Next Time!",
@@ -200,10 +235,10 @@ export default function WinGoPage() {
                 });
             }
             
-            setBetHistory(updatedBetHistory);
-            setPlacedBets([]);
+            setBetHistories(prev => ({...prev, [selectedGameMode]: updatedBetHistory}));
+            setPlacedBets(prev => ({...prev, [selectedGameMode]: []}));
             setIsAwaitingResult(false);
-            setPeriod(generatePeriodNumber());
+            setPeriod(generatePeriodNumber(selectedGameMode));
 
         }, 3000);
     };
@@ -254,23 +289,15 @@ export default function WinGoPage() {
         if (num >= 5) properties.push('Big'); else properties.push('Small');
         return properties;
     }
-
-    const getTimerDuration = () => {
-        switch(selectedGameMode) {
-            case '1m': return 60;
-            case '3m': return 180;
-            case '5m': return 300;
-            case '30s':
-            default:
-                return 30;
-        }
-    };
     
-    const timerKey = `${selectedGameMode}-${gameHistory[0]?.period || ''}`;
+    const timerKey = `${selectedGameMode}-${(gameHistories[selectedGameMode] && gameHistories[selectedGameMode][0]?.period) || ''}`;
     
     const isBetSelected = (type: BetType, value: BetValue) => {
         return selectedBet.type === type && selectedBet.value === value;
     }
+    
+    const currentBetHistory = betHistories[selectedGameMode] || [];
+    const currentGameHistory = gameHistories[selectedGameMode] || [];
 
     return (
         <div className="bg-gradient-to-b from-destructive/10 via-background to-background text-foreground min-h-screen font-body">
@@ -379,7 +406,7 @@ export default function WinGoPage() {
                             </Dialog>
                             <div className="font-semibold text-sm">WinGo {selectedGameMode}</div>
                             <div className="flex gap-1 mt-2">
-                                {gameHistory.slice(0, 5).map((result, i) => (
+                                {currentGameHistory.slice(0, 5).map((result, i) => (
                                     <div key={i} className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${getNumberColor(result.winningNumber) === 'Violet' ? 'bg-violet-400' : getNumberColor(result.winningNumber) === 'Red' ? 'bg-red-400' : 'bg-green-400' } text-white`}>
                                         {result.winningNumber}
                                     </div>
@@ -390,7 +417,7 @@ export default function WinGoPage() {
                              <p className="text-sm">Time remaining</p>
                              <CountdownTimer 
                                 key={timerKey}
-                                initialSeconds={getTimerDuration()} 
+                                initialSeconds={getTimerDuration(selectedGameMode)} 
                                 onEnd={handleTimerEnd}
                                 isAwaitingResult={isAwaitingResult}
                             />
@@ -466,7 +493,7 @@ export default function WinGoPage() {
                                     <span>Number</span>
                                     <span>Result</span>
                                 </div>
-                                {gameHistory.map(result => (
+                                {currentGameHistory.map(result => (
                                     <div key={result.period} className="grid grid-cols-3 text-center text-sm items-center py-2 border-b border-border/50">
                                         <span className="text-xs">{result.period}</span>
                                         <span className="flex justify-center items-center">
@@ -497,7 +524,7 @@ export default function WinGoPage() {
                                     <span>Result</span>
                                     <span>Winnings</span>
                                 </div>
-                                {betHistory.length > 0 ? betHistory.map((bet, i) => (
+                                {currentBetHistory.length > 0 ? currentBetHistory.map((bet, i) => (
                                      <div key={i} className="grid grid-cols-5 text-center text-xs items-center py-2 border-b border-border/50">
                                         <span className="text-xs">{bet.period}</span>
                                         <span className={`font-bold ${typeof bet.value === 'string' ? (bet.value === 'Green' ? 'text-green-500' : bet.value === 'Red' ? 'text-red-500' : 'text-violet-500') : 'text-foreground'}`}>{bet.value}</span>
