@@ -24,7 +24,8 @@ import {
     Bell,
     BarChart3,
     Languages,
-    MessageCircle
+    MessageCircle,
+    Crown
 } from 'lucide-react';
 
 const IconCard = ({ icon, text }: { icon: React.ReactNode, text: string }) => (
