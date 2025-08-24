@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -6,19 +7,15 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeftRight, ChevronLeft, ChevronRight, Crown, Download, Flame, Gamepad2, Gift, Home, Clapperboard, Fish, DollarSign, User, Award, RefreshCw, Star, Trophy, BarChart2, MessageCircle, Dot } from 'lucide-react';
+import { ArrowLeftRight, ChevronLeft, ChevronRight, Crown, Download, Flame, Gamepad2, Gift, Home, Clapperboard, Fish, DollarSign, User, Award, RefreshCw, Star, Trophy, BarChart2, MessageCircle, Dot, Plane, Rocket, Dice, Dices, Coins, Puzzle } from 'lucide-react';
+import { Cricket } from 'lucide-react';
 
-const GameCard = ({ imageUrl, title, subtext, dataAiHint }: { imageUrl: string, title: string, subtext: string, dataAiHint: string }) => (
+const GameCard = ({ icon, title, subtext }: { icon: React.ReactNode, title: string, subtext: string }) => (
     <Card className="overflow-hidden border-2 border-primary/20 bg-card/80">
         <CardContent className="p-0">
-            <Image
-                src={imageUrl}
-                alt={title}
-                width={300}
-                height={200}
-                className="w-full h-auto object-cover"
-                data-ai-hint={dataAiHint}
-            />
+            <div className="flex items-center justify-center h-32 bg-secondary/20 text-primary">
+                {icon}
+            </div>
             <div className="p-3 bg-secondary/50">
                 <h3 className="font-bold text-sm text-foreground">{title}</h3>
                 <p className="text-xs text-muted-foreground">{subtext}</p>
@@ -26,6 +23,7 @@ const GameCard = ({ imageUrl, title, subtext, dataAiHint }: { imageUrl: string, 
         </CardContent>
     </Card>
 );
+
 
 const WinningRow = ({ game, user, amount }: { game: string, user: string, amount: string }) => (
     <div className="flex items-center justify-between py-2 border-b border-primary/10">
@@ -134,19 +132,19 @@ export default function Dashboard() {
                         </div>
 
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                            <GameCard imageUrl="https://placehold.co/300x200.png" title="AVIATOR" subtext="TB GAME" dataAiHint="plane game" />
-                            <GameCard imageUrl="https://placehold.co/300x200.png" title="CRICKET" subtext="TB GAME" dataAiHint="cricket game" />
-                            <GameCard imageUrl="https://placehold.co/300x200.png" title="CHICKEN ROAD 2" subtext="TB GAME" dataAiHint="chicken cartoon" />
+                           <GameCard icon={<Plane size={48} />} title="AVIATOR" subtext="TB GAME" />
+                           <GameCard icon={<Cricket size={48} />} title="CRICKET" subtext="TB GAME" />
+                           <GameCard icon={<Puzzle size={48} />} title="CHICKEN ROAD 2" subtext="TB GAME" />
                         </div>
 
                         <div className="mt-8">
                              <h2 className="text-lg font-semibold flex items-center mb-2">Lottery</h2>
                              <p className="text-sm text-muted-foreground mb-4">The games are independently developed by our team, fun, fair, and safe</p>
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                               <GameCard imageUrl="https://placehold.co/300x200.png" title="WIN GO" subtext="Lottery" dataAiHint="bingo lottery" />
-                               <GameCard imageUrl="https://placehold.co/300x200.png" title="K3" subtext="Lottery" dataAiHint="dice game" />
-                               <GameCard imageUrl="https://placehold.co/300x200.png" title="5D" subtext="Lottery" dataAiHint="lottery balls" />
-                               <GameCard imageUrl="https://placehold.co/300x200.png" title="TRX WIN" subtext="Lottery" dataAiHint="crypto coin" />
+                               <GameCard icon={<Rocket size={48} />} title="WIN GO" subtext="Lottery" />
+                               <GameCard icon={<Dice size={48} />} title="K3" subtext="Lottery" />
+                               <GameCard icon={<Dices size={48} />} title="5D" subtext="Lottery" />
+                               <GameCard icon={<Coins size={48} />} title="TRX WIN" subtext="Lottery" />
                             </div>
                         </div>
 
@@ -270,5 +268,7 @@ export default function Dashboard() {
             </footer>
         </div>
     );
+
+    
 
     
