@@ -98,8 +98,8 @@ export function AuthForm() {
   return (
     <Card key={isLogin ? 'login' : 'register'} className="w-full max-w-md animate-in fade-in-0 zoom-in-95 duration-500">
       <CardHeader className="space-y-1 text-center">
-        <CardTitle className="text-3xl font-bold font-headline">
-          {isLogin ? 'Welcome Back' : 'Create an Account'}
+        <CardTitle className="text-3xl font-bold font-headline text-primary">
+          9xbetclub
         </CardTitle>
         <CardDescription>
           {isLogin ? 'Enter your credentials to access your account' : 'Enter your details to get started'}

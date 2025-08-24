@@ -42,7 +42,7 @@ export default function Dashboard() {
         <div className="flex items-center justify-center min-h-screen bg-background p-4">
             <Card className="w-full max-w-lg shadow-lg animate-in fade-in-0 zoom-in-95 duration-500">
                 <CardHeader>
-                    <CardTitle className="text-2xl font-bold font-headline">Welcome to AuthFlow</CardTitle>
+                    <CardTitle className="text-2xl font-bold font-headline">Welcome to 9xbetclub</CardTitle>
                     <CardDescription>This is your protected dashboard.</CardDescription>
                 </CardHeader>
                 <CardContent>
