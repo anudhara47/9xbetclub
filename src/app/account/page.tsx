@@ -73,7 +73,7 @@ const ListItem = ({ icon, title, rightContent, hasBadge, onClick }: { icon: Reac
             <span className="font-medium text-sm">{title}</span>
         </div>
         <div className="flex items-center gap-2">
-            {hasBadge && <Badge variant="destructive" className="h-5 w-5 p-0 flex items-center justify-center">13</Badge>}
+            {hasBadge && <Badge variant="destructive" className="h-5 w-5 p-0 flex items-center justify-center">5</Badge>}
             {rightContent}
         </div>
     </div>
@@ -297,6 +297,7 @@ export default function AccountPage() {
                         title={t.notification}
                         rightContent={<ChevronRight className="h-5 w-5 text-muted-foreground" />}
                         hasBadge={true}
+                        onClick={() => router.push('/notifications')}
                     />
                     <ListItem 
                         icon={<Gift className="h-5 w-5 text-primary" />} 
