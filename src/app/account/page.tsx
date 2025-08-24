@@ -128,7 +128,7 @@ export default function AccountPage() {
                                     <RefreshCw className="h-4 w-4 cursor-pointer" />
                                 </p>
                             </div>
-                            <Button variant="secondary" className="bg-white/90 text-destructive hover:bg-white rounded-full">Enter wallet</Button>
+                            <Button variant="secondary" className="bg-white/90 text-destructive hover:bg-white rounded-full" onClick={() => router.push('/wallet')}>Enter wallet</Button>
                         </div>
                         <div className="grid grid-cols-4 gap-4 text-center mt-4">
                             <IconCard icon={<Wallet className="h-6 w-6 text-white/90"/>} text="ARWallet" />
