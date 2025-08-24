@@ -47,8 +47,8 @@ import {
     LogOut
 } from 'lucide-react';
 
-const IconCard = ({ icon, text }: { icon: React.ReactNode, text: string }) => (
-    <div className="flex flex-col items-center gap-2">
+const IconCard = ({ icon, text, onClick }: { icon: React.ReactNode, text: string, onClick?: () => void }) => (
+    <div className="flex flex-col items-center gap-2" onClick={onClick}>
         {icon}
         <span className="text-xs font-medium">{text}</span>
     </div>
@@ -277,7 +277,7 @@ export default function AccountPage() {
                         </div>
                         <div className="grid grid-cols-4 gap-4 text-center mt-4">
                             <IconCard icon={<Wallet className="h-6 w-6 text-white/90"/>} text={t.arWallet} />
-                            <IconCard icon={<ArrowDownToLine className="h-6 w-6 text-white/90"/>} text={t.deposit} />
+                            <IconCard icon={<ArrowDownToLine className="h-6 w-6 text-white/90"/>} text={t.deposit} onClick={() => router.push('/deposit')} />
                             <IconCard icon={<ArrowUpFromLine className="h-6 w-6 text-white/90"/>} text={t.withdraw} />
                             <IconCard icon={<Crown className="h-6 w-6 text-white/90"/>} text={t.vip} />
                         </div>
