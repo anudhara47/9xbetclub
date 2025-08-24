@@ -83,6 +83,7 @@ export default function AccountPage() {
     const router = useRouter();
     const [nickname, setNickname] = useState("DEVIL47K");
     const [avatarUrl, setAvatarUrl] = useState("https://placehold.co/80x80.png");
+    const [currentTime, setCurrentTime] = useState("");
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
@@ -95,6 +96,36 @@ export default function AccountPage() {
                 setAvatarUrl(storedAvatar);
             }
         }
+
+        const timer = setInterval(() => {
+            const now = new Date();
+            const options: Intl.DateTimeFormatOptions = {
+                timeZone: 'Asia/Kolkata',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            };
+            
+            const formatter = new Intl.DateTimeFormat('en-GB', options);
+            const parts = formatter.formatToParts(now);
+            
+            const partValue = (type: string) => parts.find(part => part.type === type)?.value || '';
+            
+            const year = partValue('year');
+            const month = partValue('month');
+            const day = partValue('day');
+            const hour = partValue('hour');
+            const minute = partValue('minute');
+            const second = partValue('second');
+
+            setCurrentTime(`${day}/${month}/${year} ${hour}:${minute}:${second}`);
+        }, 1000);
+
+        return () => clearInterval(timer);
     }, []);
 
     const handleLogout = () => {
@@ -129,7 +160,7 @@ export default function AccountPage() {
                             <span>UID: 927417</span>
                             <Copy className="h-3 w-3 cursor-pointer" />
                         </div>
-                        <p className="text-xs text-muted-foreground mt-1">Last login: 2025-08-24 20:41:27</p>
+                        <p className="text-xs text-muted-foreground mt-1">{currentTime}</p>
                     </div>
                 </div>
             </header>
