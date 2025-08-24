@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast";
-import { ChevronLeft, Wallet, RefreshCw, Volume2, HelpCircle, History, Headset } from 'lucide-react';
+import { ChevronLeft, Wallet, RefreshCw, Volume2, HelpCircle, History, Headset, Clock } from 'lucide-react';
 import { CountdownTimer } from '@/components/ui/countdown-timer';
 import { NumberBall } from '@/components/ui/number-ball';
 
@@ -57,6 +57,23 @@ export default function WinGoPage() {
     const [betAmount, setBetAmount] = useState(10);
     const [placedBets, setPlacedBets] = useState<Bet[]>([]);
     const [isAwaitingResult, setIsAwaitingResult] = useState(false);
+    const [currentTime, setCurrentTime] = useState("");
+
+    useEffect(() => {
+        const timer = setInterval(() => {
+            const now = new Date();
+            const options: Intl.DateTimeFormatOptions = {
+                timeZone: 'Asia/Kolkata',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            };
+            setCurrentTime(now.toLocaleTimeString('en-IN', options));
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, []);
 
     const handleRefreshBalance = () => {
         if (isRefreshing) return;
@@ -238,6 +255,10 @@ export default function WinGoPage() {
                     <Button variant="ghost" size="icon" className="rounded-full">
                         <Volume2 className="h-5 w-5" />
                     </Button>
+                     <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                        <Clock className="h-4 w-4" />
+                        <span>{currentTime}</span>
+                    </div>
                     <Button variant="destructive" size="sm" className="rounded-full text-sm">
                         Detail
                     </Button>
@@ -297,11 +318,13 @@ export default function WinGoPage() {
                     ))}
                 </div>
                 
-                <div className="flex bg-card p-1 rounded-full">
-                    <Button onClick={() => openBetModal('size', 'Big')} className="flex-1 h-12 text-lg font-bold bg-orange-500 hover:bg-orange-600 rounded-full shadow-lg text-white">Big</Button>
-                    <Button onClick={() => openBetModal('size', 'Small')} className="flex-1 h-12 text-lg font-bold bg-blue-500 hover:bg-blue-600 rounded-full shadow-lg text-white">Small</Button>
+                <div className="grid grid-cols-2 gap-3">
+                    <Button onClick={() => openBetModal('size', 'Big')} className="h-12 text-lg font-bold bg-orange-500 hover:bg-orange-600 rounded-full shadow-lg text-white">Big</Button>
+                    <Button onClick={() => openBetModal('size', 'Small')} className="h-12 text-lg font-bold bg-blue-500 hover:bg-blue-600 rounded-full shadow-lg text-white">Small</Button>
                 </div>
                 
+                <Button onClick={() => setIsBetModalOpen(true)} className="w-full h-14 text-lg font-bold bg-destructive/80">Place Bet</Button>
+
                 <Dialog open={isBetModalOpen} onOpenChange={setIsBetModalOpen}>
                     <DialogContent>
                         <DialogHeader>
@@ -336,3 +359,5 @@ export default function WinGoPage() {
         </div>
     );
 }
+
+    
