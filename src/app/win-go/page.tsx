@@ -5,6 +5,17 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { 
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogFooter,
+    DialogClose
+} from "@/components/ui/dialog";
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from "@/hooks/use-toast";
 import { ChevronLeft, Wallet, RefreshCw, Volume2, HelpCircle, History, Headset } from 'lucide-react';
 import { CountdownTimer } from '@/components/ui/countdown-timer';
 import { NumberBall } from '@/components/ui/number-ball';
@@ -25,13 +36,27 @@ const multipliers = [
     { label: 'X100', value: 100 },
 ]
 
+type BetType = 'color' | 'number' | 'size';
+type BetValue = 'Green' | 'Red' | 'Violet' | number | 'Big' | 'Small';
+
+interface Bet {
+    type: BetType;
+    value: BetValue;
+    amount: number;
+}
+
 export default function WinGoPage() {
     const router = useRouter();
+    const { toast } = useToast();
     const [balance, setBalance] = useState(268.06);
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [selectedGameMode, setSelectedGameMode] = useState('30s');
     const [previousResults, setPreviousResults] = useState([6, 9, 8, 4, 4]);
-    const [selectedMultiplier, setSelectedMultiplier] = useState(1);
+    const [isBetModalOpen, setIsBetModalOpen] = useState(false);
+    const [currentBet, setCurrentBet] = useState<{type: BetType | null, value: BetValue | null}>({ type: null, value: null });
+    const [betAmount, setBetAmount] = useState(10);
+    const [placedBets, setPlacedBets] = useState<Bet[]>([]);
+    const [isAwaitingResult, setIsAwaitingResult] = useState(false);
 
     const handleRefreshBalance = () => {
         if (isRefreshing) return;
@@ -42,14 +67,132 @@ export default function WinGoPage() {
             setIsRefreshing(false);
         }, 1500);
     };
+    
+    const openBetModal = (type: BetType, value: BetValue) => {
+        if (isAwaitingResult) {
+            toast({ variant: 'destructive', title: "Betting is locked", description: "Please wait for the current round to end."});
+            return;
+        }
+        setCurrentBet({ type, value });
+        setIsBetModalOpen(true);
+    }
+    
+    const handlePlaceBet = () => {
+        if (!currentBet.type || currentBet.value === null) return;
+
+        if (balance < betAmount) {
+            toast({ variant: "destructive", title: "Insufficient Balance", description: "You do not have enough funds to place this bet." });
+            return;
+        }
+
+        const newBet: Bet = { type: currentBet.type, value: currentBet.value, amount: betAmount };
+        setPlacedBets(prev => [...prev, newBet]);
+        setBalance(prev => prev - betAmount);
+        
+        toast({
+          title: "Bet Placed Successfully",
+          description: `You bet ₹${betAmount} on ${currentBet.value}.`,
+        });
+
+        setIsBetModalOpen(false);
+        setBetAmount(10);
+    };
 
     const handleTimerEnd = () => {
-        const newResult = Math.floor(Math.random() * 10);
-        setPreviousResults(prev => [newResult, ...prev.slice(0, 4)]);
+        setIsAwaitingResult(true);
+        const winningNumber = Math.floor(Math.random() * 10);
+        
+        setTimeout(() => {
+            setPreviousResults(prev => [winningNumber, ...prev.slice(0, 4)]);
+
+            let winnings = 0;
+            let totalBetAmount = 0;
+
+            placedBets.forEach(bet => {
+                totalBetAmount += bet.amount;
+                const isWin = checkWin(bet, winningNumber);
+                if (isWin) {
+                    const multiplier = getMultiplier(bet);
+                    winnings += bet.amount * multiplier;
+                }
+            });
+
+            if (winnings > 0) {
+                setBalance(prev => prev + winnings);
+                toast({
+                    title: "Congratulations!",
+                    description: `You won ₹${winnings.toFixed(2)}!`,
+                });
+            } else if (placedBets.length > 0) {
+                 toast({
+                    variant: "destructive",
+                    title: "Better Luck Next Time!",
+                    description: "You didn't win this round.",
+                });
+            }
+            
+            setPlacedBets([]);
+            setIsAwaitingResult(false);
+
+        }, 3000); // 3 second delay to show result
     };
     
-    // Calculate a dynamic key for the timer to force a re-render
-    const timerKey = `${selectedGameMode}-${previousResults[0]}`;
+    const checkWin = (bet: Bet, winningNumber: number): boolean => {
+        const winningColor = getNumberColor(winningNumber);
+        const winningSize = winningNumber >= 5 ? 'Big' : 'Small';
+
+        switch (bet.type) {
+            case 'number':
+                return bet.value === winningNumber;
+            case 'color':
+                if (bet.value === 'Violet') return [0, 5].includes(winningNumber);
+                return bet.value === winningColor;
+            case 'size':
+                return bet.value === winningSize;
+            default:
+                return false;
+        }
+    };
+    
+    const getMultiplier = (bet: Bet): number => {
+        switch (bet.type) {
+            case 'number': return 9;
+            case 'color':
+            case 'size':
+            default:
+                return 2;
+        }
+    };
+
+    const getNumberColor = (num: number) => {
+        if ([0, 5].includes(num)) return num === 0 ? 'Red' : 'Green'; // Special Violet cases
+        if ([2, 4, 6, 8].includes(num)) return 'Red';
+        if ([1, 3, 7, 9].includes(num)) return 'Green';
+        return '';
+    };
+
+    const getModalTitle = () => {
+        if (!currentBet.type) return "Place Bet";
+        switch (currentBet.type) {
+            case 'color': return `Bet on ${currentBet.value}`;
+            case 'number': return `Bet on Number ${currentBet.value}`;
+            case 'size': return `Bet on ${currentBet.value}`;
+            default: return "Place Bet";
+        }
+    }
+    
+    const getTimerDuration = () => {
+        switch(selectedGameMode) {
+            case '1m': return 60;
+            case '3m': return 180;
+            case '5m': return 300;
+            case '30s':
+            default:
+                return 30;
+        }
+    };
+    
+    const timerKey = `${selectedGameMode}-${previousResults.join('-')}`;
 
     return (
         <div className="bg-gradient-to-b from-destructive/10 via-background to-background text-foreground min-h-screen font-body">
@@ -138,7 +281,7 @@ export default function WinGoPage() {
                              <p className="text-sm">Time remaining</p>
                              <CountdownTimer 
                                 key={timerKey}
-                                initialSeconds={selectedGameMode === '1m' ? 60 : selectedGameMode === '3m' ? 180 : selectedGameMode === '5m' ? 300 : 30} 
+                                initialSeconds={getTimerDuration()} 
                                 onEnd={handleTimerEnd} 
                             />
                              <p className="text-sm font-mono mt-1">20250824100052126</p>
@@ -147,41 +290,54 @@ export default function WinGoPage() {
                 </Card>
 
                 <div className="grid grid-cols-3 gap-3">
-                    <Button className="h-12 text-lg font-bold bg-green-500 hover:bg-green-600 text-white shadow-lg">Green</Button>
-                    <Button className="h-12 text-lg font-bold bg-violet-500 hover:bg-violet-600 text-white shadow-lg">Violet</Button>
-                    <Button className="h-12 text-lg font-bold bg-red-500 hover:bg-red-600 text-white shadow-lg">Red</Button>
+                    <Button onClick={() => openBetModal('color', 'Green')} className="h-12 text-lg font-bold bg-green-500 hover:bg-green-600 text-white shadow-lg">Green</Button>
+                    <Button onClick={() => openBetModal('color', 'Violet')} className="h-12 text-lg font-bold bg-violet-500 hover:bg-violet-600 text-white shadow-lg">Violet</Button>
+                    <Button onClick={() => openBetModal('color', 'Red')} className="h-12 text-lg font-bold bg-red-500 hover:bg-red-600 text-white shadow-lg">Red</Button>
                 </div>
                 
                  <div className="grid grid-cols-5 gap-3">
                     {[...Array(10).keys()].map(num => (
-                        <NumberBall key={num} number={num} />
+                        <NumberBall key={num} number={num} onClick={() => openBetModal('number', num)} />
                     ))}
                 </div>
-
-                <div className="flex justify-between items-center space-x-2">
-                    <Button variant="outline" className="rounded-full">Random</Button>
-                    <div className="flex-grow grid grid-cols-6 gap-1 bg-card p-1 rounded-full">
-                         {multipliers.map(m => (
-                            <Button 
-                                key={m.value}
-                                onClick={() => setSelectedMultiplier(m.value)}
-                                variant={selectedMultiplier === m.value ? 'destructive' : 'ghost'}
-                                size="sm" 
-                                className="rounded-full text-xs h-7"
-                            >
-                                {m.label}
-                            </Button>
-                        ))}
-                    </div>
-                </div>
-
+                
                 <div className="flex bg-card p-1 rounded-full">
-                    <Button className="flex-1 h-12 text-lg font-bold bg-orange-500 hover:bg-orange-600 rounded-full shadow-lg text-white">Big</Button>
-                    <Button className="flex-1 h-12 text-lg font-bold bg-blue-500 hover:bg-blue-600 rounded-full shadow-lg text-white">Small</Button>
+                    <Button onClick={() => openBetModal('size', 'Big')} className="flex-1 h-12 text-lg font-bold bg-orange-500 hover:bg-orange-600 rounded-full shadow-lg text-white">Big</Button>
+                    <Button onClick={() => openBetModal('size', 'Small')} className="flex-1 h-12 text-lg font-bold bg-blue-500 hover:bg-blue-600 rounded-full shadow-lg text-white">Small</Button>
                 </div>
+                
+                <Dialog open={isBetModalOpen} onOpenChange={setIsBetModalOpen}>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>{getModalTitle()}</DialogTitle>
+                        </DialogHeader>
+                        <div className="py-4 space-y-4">
+                            <Label htmlFor="betAmount">Bet Amount</Label>
+                            <Input id="betAmount" type="number" value={betAmount} onChange={(e) => setBetAmount(Number(e.target.value))} />
+                            <div className="grid grid-cols-6 gap-2">
+                                {multipliers.map(m => (
+                                    <Button 
+                                        key={m.value}
+                                        variant="outline"
+                                        onClick={() => setBetAmount(prev => prev * m.value)}
+                                    >
+                                        {m.label}
+                                    </Button>
+                                ))}
+                            </div>
+                        </div>
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button type="button" variant="secondary">Cancel</Button>
+                            </DialogClose>
+                            <Button onClick={handlePlaceBet}>Place Bet</Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+
                  <div className="h-20"></div>
             </main>
         </div>
     );
-}
 
+    
