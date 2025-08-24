@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
     Home, 
@@ -25,7 +25,14 @@ import {
     BarChart3,
     Languages,
     MessageCircle,
-    Crown
+    Crown,
+    Settings,
+    FileText,
+    Megaphone,
+    Smile,
+    BookOpen,
+    Info,
+    LogOut
 } from 'lucide-react';
 
 const IconCard = ({ icon, text }: { icon: React.ReactNode, text: string }) => (
@@ -60,8 +67,25 @@ const ListItem = ({ icon, title, rightContent, hasBadge }: { icon: React.ReactNo
     </div>
 );
 
+const ServiceCenterItem = ({ icon, text }: { icon: React.ReactNode, text: string }) => (
+    <div className="flex flex-col items-center gap-2">
+        <div className="h-10 w-10 flex items-center justify-center bg-destructive/10 rounded-lg text-destructive">
+            {icon}
+        </div>
+        <span className="text-xs font-medium text-muted-foreground">{text}</span>
+    </div>
+);
+
+
 export default function AccountPage() {
     const router = useRouter();
+
+    const handleLogout = () => {
+        if (typeof window !== 'undefined') {
+            localStorage.removeItem('authToken');
+        }
+        router.push('/');
+    };
 
     return (
         <div className="bg-background text-foreground min-h-screen font-body pb-24">
@@ -150,6 +174,26 @@ export default function AccountPage() {
                         }
                     />
                 </div>
+
+                <Card className="bg-card/80">
+                    <CardHeader>
+                        <CardTitle className="text-base font-semibold">Service center</CardTitle>
+                    </CardHeader>
+                    <CardContent className="grid grid-cols-3 gap-y-6 gap-x-4 p-4 pt-0">
+                        <ServiceCenterItem icon={<Settings className="h-6 w-6" />} text="Settings" />
+                        <ServiceCenterItem icon={<FileText className="h-6 w-6" />} text="Feedback" />
+                        <ServiceCenterItem icon={<Megaphone className="h-6 w-6" />} text="Announcement" />
+                        <ServiceCenterItem icon={<Smile className="h-6 w-6" />} text="Customer Service" />
+                        <ServiceCenterItem icon={<BookOpen className="h-6 w-6" />} text="Beginner's Guide" />
+                        <ServiceCenterItem icon={<Info className="h-6 w-6" />} text="About us" />
+                    </CardContent>
+                </Card>
+
+                <Button variant="outline" className="w-full bg-card/80 border-primary/20" onClick={handleLogout}>
+                    <LogOut className="h-5 w-5 mr-2" />
+                    Log out
+                </Button>
+                
                  <div className="fixed bottom-24 right-4 z-20">
                     <Button variant="destructive" size="icon" className="rounded-full h-12 w-12 shadow-lg">
                         <MessageCircle className="h-6 w-6" />
