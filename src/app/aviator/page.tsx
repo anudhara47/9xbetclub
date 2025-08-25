@@ -55,11 +55,9 @@ const CrashGame = () => {
     
     const handlePlaceBet = () => {
         if (gameState !== 'waiting') {
-            // Cannot bet if round is in progress
             return;
         }
         if (betAmount > balance) {
-            // Insufficient balance
             return;
         }
         
@@ -82,7 +80,7 @@ const CrashGame = () => {
         if(gameState === 'counting' && currentBet !== null) {
             const winnings = currentBet * multiplier;
             setBalance(prev => prev + winnings);
-            setCurrentBet(null); // Bet is now cashed out
+            setCurrentBet(null);
         }
     };
     
@@ -141,26 +139,23 @@ const CrashGame = () => {
     // Crashed state logic
     useEffect(() => {
         if (gameState === 'crashed') {
-             // Add result to history
             setHistory(prevHistory => [
                 { id: roundId, multiplier: multiplier },
                 ...prevHistory
             ].slice(0, 10));
             
-            setIsBetPlaced(false); // Reset bet for next round
+            setIsBetPlaced(false);
             setCurrentBet(null);
 
             const timer = setTimeout(() => {
                 startNewRound();
-            }, 3000); // 3-second delay after crash before starting new round wait
+            }, 3000); 
             return () => clearTimeout(timer);
         }
     }, [gameState, roundId, multiplier]);
 
 
     const renderContent = () => {
-        // Plane vertical position: starts at 90% (bottom) and goes to 10% (top)
-        // Let's map multiplier from 1 to a higher value (e.g., 20) for full animation
         const maxMultiplierForAnim = 15;
         const normalizedMultiplier = Math.min(multiplier, maxMultiplierForAnim);
         const planePosition = 90 - ((normalizedMultiplier - 1) / (maxMultiplierForAnim - 1)) * 80;
@@ -198,7 +193,8 @@ const CrashGame = () => {
     }
     
     const betButtonText = () => {
-        if (gameState === 'counting' && currentBet !== null) return 'Cash Out';
+        if (gameState === 'counting' && currentBet !== null) return `Cash Out ₹${(currentBet * multiplier).toFixed(2)}`;
+        if (gameState === 'counting' && currentBet === null) return 'Waiting for next round';
         if (isBetPlaced) return 'Cancel';
         return 'Bet';
     }
@@ -209,9 +205,17 @@ const CrashGame = () => {
         return handlePlaceBet;
     }
 
+    const getBetButtonColor = () => {
+        if (gameState === 'counting' && currentBet !== null) return 'bg-orange-500 hover:bg-orange-600';
+        if (isBetPlaced) return 'bg-red-500 hover:bg-red-600';
+        return 'bg-green-500 hover:bg-green-600';
+    }
+
     const isBetButtonDisabled = () => {
         if (gameState === 'counting' && currentBet === null) return true;
         if (gameState === 'crashed') return true;
+        if (isBetPlaced && gameState === 'counting') return false; // This is the cashout case
+        if (!isBetPlaced && gameState === 'counting') return true; // Cannot place new bet mid-round
         return false;
     }
 
@@ -266,7 +270,6 @@ const CrashGame = () => {
             <Card className="w-full max-w-[600px] bg-secondary/30 border-primary/20">
                 <CardContent className="p-4 space-y-4">
                     <div className="space-y-4">
-                        {/* Bet Panel 1 */}
                         <div className="bg-card p-4 rounded-lg space-y-3">
                              <div className="relative">
                                 <Input 
@@ -274,23 +277,23 @@ const CrashGame = () => {
                                     value={betAmount.toFixed(2)}
                                     onChange={(e) => setBetAmount(parseFloat(e.target.value) || 0)}
                                     className="pr-12 text-lg h-12"
-                                    disabled={isBetPlaced && gameState === 'waiting'}
+                                    disabled={isBetPlaced && gameState !== 'crashed'}
                                 />
                                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
                             </div>
                             <div className="grid grid-cols-4 gap-2">
-                                <Button size="sm" variant="outline" onClick={() => setBetAmount(100)}>100</Button>
-                                <Button size="sm" variant="outline" onClick={() => setBetAmount(500)}>500</Button>
-                                <Button size="sm" variant="outline" onClick={() => setBetAmount(1000)}>1k</Button>
-                                <Button size="sm" variant="outline" onClick={() => setBetAmount(5000)}>5k</Button>
+                                <Button size="sm" variant="outline" onClick={() => setBetAmount(100)} disabled={isBetPlaced}>100</Button>
+                                <Button size="sm" variant="outline" onClick={() => setBetAmount(500)} disabled={isBetPlaced}>500</Button>
+                                <Button size="sm" variant="outline" onClick={() => setBetAmount(1000)} disabled={isBetPlaced}>1k</Button>
+                                <Button size="sm" variant="outline" onClick={() => setBetAmount(5000)} disabled={isBetPlaced}>5k</Button>
                             </div>
                              <div className="grid grid-cols-3 gap-2">
-                                <Button size="sm" variant="secondary" onClick={() => adjustBetAmount('half')}>1/2</Button>
-                                <Button size="sm" variant="secondary" onClick={() => adjustBetAmount('double')}>2x</Button>
-                                <Button size="sm" variant="secondary" onClick={() => adjustBetAmount('max')}>Max</Button>
+                                <Button size="sm" variant="secondary" onClick={() => adjustBetAmount('half')} disabled={isBetPlaced}>1/2</Button>
+                                <Button size="sm" variant="secondary" onClick={() => adjustBetAmount('double')} disabled={isBetPlaced}>2x</Button>
+                                <Button size="sm" variant="secondary" onClick={() => adjustBetAmount('max')} disabled={isBetPlaced}>Max</Button>
                             </div>
                             <Button 
-                                className={`w-full h-14 text-lg font-bold text-white shadow-lg ${isBetPlaced ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-green-500 hover:bg-green-600'}`}
+                                className={`w-full h-14 text-lg font-bold text-white shadow-lg transition-colors duration-200 ${getBetButtonColor()}`}
                                 onClick={betButtonAction()}
                                 disabled={isBetButtonDisabled()}
                             >
@@ -298,8 +301,7 @@ const CrashGame = () => {
                             </Button>
                         </div>
 
-                         {/* Bet Panel 2 (Placeholder) */}
-                        <div className="bg-card p-4 rounded-lg space-y-3 flex flex-col justify-between">
+                         <div className="bg-card p-4 rounded-lg space-y-3 flex flex-col justify-between opacity-50">
                             <div className="relative">
                                 <Input type="number" placeholder="10.00" className="pr-12 text-lg h-12" disabled />
                                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
@@ -315,7 +317,7 @@ const CrashGame = () => {
                                 <Button size="sm" variant="secondary" disabled>2x</Button>
                                 <Button size="sm" variant="secondary" disabled>Max</Button>
                             </div>
-                            <Button className="w-full h-14 text-lg font-bold text-white shadow-lg bg-green-500 hover:bg-green-600" disabled>
+                            <Button className="w-full h-14 text-lg font-bold text-white shadow-lg bg-green-500" disabled>
                                 Bet
                             </Button>
                         </div>
@@ -331,7 +333,3 @@ const CrashGame = () => {
 export default function AviatorPage() {
     return <CrashGame />;
 }
-
-    
-
-    
