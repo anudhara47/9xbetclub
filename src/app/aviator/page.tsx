@@ -16,6 +16,7 @@ const CrashGame = () => {
     const [roundId, setRoundId] = useState('');
     const [balance, setBalance] = useState(267.97);
     const [isRefreshing, setIsRefreshing] = useState(false);
+    const [history, setHistory] = useState<{ id: string, multiplier: number }[]>([]);
 
     const handleRefreshBalance = () => {
         if (isRefreshing) return;
@@ -36,8 +37,8 @@ const CrashGame = () => {
         setGameState('waiting');
         setWaitTimer(10);
         setMultiplier(1.00);
-        // Random crash point between 1.01x and 100.00x for demonstration
-        setCrashPoint(parseFloat((Math.random() * 99 + 1.01).toFixed(2)));
+        const newCrashPoint = parseFloat((Math.random() * 99 + 1.01).toFixed(2));
+        setCrashPoint(newCrashPoint);
     };
 
     // Initial round start
@@ -84,12 +85,18 @@ const CrashGame = () => {
     // Crashed state logic
     useEffect(() => {
         if (gameState === 'crashed') {
+             // Add result to history
+            setHistory(prevHistory => [
+                { id: roundId, multiplier: multiplier },
+                ...prevHistory
+            ].slice(0, 10));
+
             const timer = setTimeout(() => {
                 startNewRound();
             }, 3000); // 3-second delay after crash before starting new round wait
             return () => clearTimeout(timer);
         }
-    }, [gameState]);
+    }, [gameState, roundId, multiplier]);
 
 
     const renderContent = () => {
@@ -138,11 +145,24 @@ const CrashGame = () => {
                 </CardContent>
             </Card>
 
-            <Card className="w-full max-w-[600px] h-[200px] border-2 border-white bg-black">
+            <Card className="w-full max-w-[600px] h-[200px] border-2 border-white bg-black mb-4">
                 <CardContent className="h-full flex flex-col items-center justify-center relative">
                     {renderContent()}
                     <div className="absolute bottom-2 left-2 text-xs text-gray-500 font-mono">
                         Round ID: {roundId}
+                    </div>
+                </CardContent>
+            </Card>
+
+            <Card className="w-full max-w-[600px] bg-secondary/30 border-primary/20">
+                <CardContent className="p-2">
+                    <p className="text-sm text-muted-foreground mb-2 text-center">Recent Crashes</p>
+                    <div className="flex items-center justify-center gap-2 overflow-x-auto p-2 bg-black/20 rounded-md">
+                       {history.map(item => (
+                           <span key={item.id} className={`px-2 py-1 rounded-md text-xs font-bold ${item.multiplier < 2 ? 'text-blue-400' : item.multiplier < 5 ? 'text-purple-400' : 'text-pink-400'}`}>
+                               {item.multiplier.toFixed(2)}x
+                           </span>
+                       ))}
                     </div>
                 </CardContent>
             </Card>
