@@ -8,7 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast";
-import { ChevronLeft, Wallet, RefreshCw, Volume2, HelpCircle, History, Headset, Clock, Trophy, BarChart2 } from 'lucide-react';
+import { ChevronLeft, Wallet, RefreshCw, Volume2, HelpCircle, History, Headset, Clock, Trophy, BarChart2, ChevronRight } from 'lucide-react';
 import { CountdownTimer } from '@/components/ui/countdown-timer';
 import { NumberBall } from '@/components/ui/number-ball';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -105,6 +105,11 @@ export default function WinGoPage() {
     const [period, setPeriod] = useState("");
     const [finalCountdown, setFinalCountdown] = useState(0);
     const [resultPopup, setResultPopup] = useState<{ show: boolean, message: string, emoji: string, amount?: number }>({ show: false, message: '', emoji: '' });
+
+    const [gameHistoryPage, setGameHistoryPage] = useState(0);
+    const [myBetsPage, setMyBetsPage] = useState(0);
+
+    const ITEMS_PER_PAGE = 10;
     
     const initializeHistories = () => {
         const histories: GameHistories = {};
@@ -112,8 +117,8 @@ export default function WinGoPage() {
 
         gameModes.forEach(mode => {
             const history = [];
-            const basePeriod = BigInt(generatePeriodNumber(mode.id)) - 10n;
-            for (let i = 9; i >= 0; i--) {
+            const basePeriod = BigInt(generatePeriodNumber(mode.id)) - 50n;
+            for (let i = 49; i >= 0; i--) {
                 history.push({
                     period: (basePeriod + BigInt(i)).toString(),
                     winningNumber: Math.floor(Math.random() * 10),
@@ -144,6 +149,9 @@ export default function WinGoPage() {
             };
             setCurrentTime(now.toLocaleTimeString('en-IN', options));
         }, 1000);
+
+        setGameHistoryPage(0);
+        setMyBetsPage(0);
 
         return () => clearInterval(timer);
     }, [selectedGameMode]);
@@ -277,7 +285,7 @@ export default function WinGoPage() {
             
             setGameHistories(prev => {
                 const newHistory = [{ period: finishedPeriod, winningNumber }, ...(prev[selectedGameMode] || [])];
-                return {...prev, [selectedGameMode]: newHistory.slice(0, 10)};
+                return {...prev, [selectedGameMode]: newHistory};
             });
             
             let totalWinnings = 0;
@@ -326,6 +334,12 @@ export default function WinGoPage() {
     
     const currentBetHistory = betHistories[selectedGameMode] || [];
     const currentGameHistory = gameHistories[selectedGameMode] || [];
+
+    const paginatedGameHistory = currentGameHistory.slice(gameHistoryPage * ITEMS_PER_PAGE, (gameHistoryPage + 1) * ITEMS_PER_PAGE);
+    const totalGameHistoryPages = Math.ceil(currentGameHistory.length / ITEMS_PER_PAGE);
+
+    const paginatedMyBets = currentBetHistory.slice(myBetsPage * ITEMS_PER_PAGE, (myBetsPage + 1) * ITEMS_PER_PAGE);
+    const totalMyBetsPages = Math.ceil(currentBetHistory.length / ITEMS_PER_PAGE);
 
     return (
         <div className="bg-gradient-to-b from-destructive/10 via-background to-background text-foreground min-h-screen font-body relative">
@@ -528,7 +542,7 @@ export default function WinGoPage() {
                                     <span>Number</span>
                                     <span>Result</span>
                                 </div>
-                                {currentGameHistory.map((result, index) => (
+                                {paginatedGameHistory.map((result, index) => (
                                     <div key={`${result.period}-${index}`} className="grid grid-cols-3 text-center text-sm items-center py-2 border-b border-border/50">
                                         <span className="text-xs">{result.period}</span>
                                         <span className="flex justify-center items-center">
@@ -546,6 +560,29 @@ export default function WinGoPage() {
                                         </div>
                                     </div>
                                 ))}
+                                <div className="flex justify-between items-center pt-2">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setGameHistoryPage(p => p - 1)}
+                                        disabled={gameHistoryPage === 0}
+                                    >
+                                        <ChevronLeft className="h-4 w-4 mr-1" />
+                                        Previous
+                                    </Button>
+                                    <span className="text-sm text-muted-foreground">
+                                        Page {gameHistoryPage + 1} of {totalGameHistoryPages}
+                                    </span>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setGameHistoryPage(p => p + 1)}
+                                        disabled={gameHistoryPage >= totalGameHistoryPages - 1}
+                                    >
+                                        Next
+                                        <ChevronRight className="h-4 w-4 ml-1" />
+                                    </Button>
+                                </div>
                             </CardContent>
                         </Card>
                     </TabsContent>
@@ -559,7 +596,7 @@ export default function WinGoPage() {
                                     <span>Result</span>
                                     <span>Winnings</span>
                                 </div>
-                                {currentBetHistory.length > 0 ? currentBetHistory.map((bet, i) => (
+                                {paginatedMyBets.length > 0 ? paginatedMyBets.map((bet, i) => (
                                      <div key={i} className="grid grid-cols-5 text-center text-xs items-center py-2 border-b border-border/50">
                                         <span className="text-xs">{bet.period}</span>
                                         <span className={`font-bold ${typeof bet.value === 'string' ? (bet.value === 'Green' ? 'text-green-500' : bet.value === 'Red' ? 'text-red-500' : 'text-violet-500') : 'text-foreground'}`}>{bet.value}</span>
@@ -574,6 +611,31 @@ export default function WinGoPage() {
                                 )) : (
                                     <div className="text-center py-8 text-sm text-muted-foreground">
                                         You haven't placed any bets yet.
+                                    </div>
+                                )}
+                                 {currentBetHistory.length > 0 && (
+                                     <div className="flex justify-between items-center pt-2">
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => setMyBetsPage(p => p - 1)}
+                                            disabled={myBetsPage === 0}
+                                        >
+                                            <ChevronLeft className="h-4 w-4 mr-1" />
+                                            Previous
+                                        </Button>
+                                        <span className="text-sm text-muted-foreground">
+                                            Page {myBetsPage + 1} of {totalMyBetsPages}
+                                        </span>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => setMyBetsPage(p => p + 1)}
+                                            disabled={myBetsPage >= totalMyBetsPages - 1}
+                                        >
+                                            Next
+                                            <ChevronRight className="h-4 w-4 ml-1" />
+                                        </Button>
                                     </div>
                                 )}
                             </CardContent>
@@ -624,3 +686,4 @@ export default function WinGoPage() {
         </div>
     );
 }
+
