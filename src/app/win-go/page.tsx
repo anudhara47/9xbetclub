@@ -85,7 +85,6 @@ export default function WinGoPage() {
     const [isBettingLocked, setIsBettingLocked] = useState(false);
     const [currentTime, setCurrentTime] = useState("");
     const [period, setPeriod] = useState("");
-    const [secondsLeft, setSecondsLeft] = useState(getTimerDuration(selectedGameMode));
     
     const generatePeriodNumber = (mode: string) => {
         const now = new Date();
@@ -139,17 +138,9 @@ export default function WinGoPage() {
             };
             setCurrentTime(now.toLocaleTimeString('en-IN', options));
         }, 1000);
-        setSecondsLeft(getTimerDuration(selectedGameMode));
 
         return () => clearInterval(timer);
     }, [selectedGameMode]);
-
-    useEffect(() => {
-        if (secondsLeft <= 6 && !isBettingLocked) {
-            setIsBettingLocked(true);
-            toast({ variant: "destructive", title: "Betting Locked", description: "Betting for this round is now closed."});
-        }
-    }, [secondsLeft, isBettingLocked, toast]);
 
 
     const handleRefreshBalance = () => {
@@ -202,7 +193,10 @@ export default function WinGoPage() {
     };
 
     const handleTimerTick = (seconds: number) => {
-        setSecondsLeft(seconds);
+        if (seconds <= 6 && !isBettingLocked) {
+            setIsBettingLocked(true);
+            toast({ variant: "destructive", title: "Betting Locked", description: "Betting for this round is now closed."});
+        }
     };
 
     const handleTimerEnd = () => {
@@ -261,7 +255,6 @@ export default function WinGoPage() {
             setPeriod(generatePeriodNumber(selectedGameMode));
             setIsAwaitingResult(false);
             setIsBettingLocked(false);
-            setSecondsLeft(getTimerDuration(selectedGameMode));
         }, 3000);
     };
     
@@ -442,7 +435,7 @@ export default function WinGoPage() {
                              <p className="text-sm">Time remaining</p>
                              <CountdownTimer 
                                 key={timerKey}
-                                initialSeconds={secondsLeft} 
+                                initialSeconds={getTimerDuration(selectedGameMode)} 
                                 onEnd={handleTimerEnd}
                                 onTick={handleTimerTick}
                                 isAwaitingResult={isAwaitingResult}

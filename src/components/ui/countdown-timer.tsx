@@ -33,9 +33,10 @@ export const CountdownTimer = ({ initialSeconds, onEnd, onTick, isAwaitingResult
       onTick(secondsLeft);
     }
     if (secondsLeft === 0) {
+        if (intervalRef.current) clearInterval(intervalRef.current);
         onEnd();
     }
-  }, [secondsLeft, onTick, onEnd]);
+  }, [secondsLeft]);
   
   useEffect(() => {
     // Clean up interval on component unmount
@@ -54,6 +55,8 @@ export const CountdownTimer = ({ initialSeconds, onEnd, onTick, isAwaitingResult
     if (!isAwaitingResult) {
       startTimer();
     }
+  // Re-run the effect when the key (initialSeconds) or awaiting state changes.
+  // Using initialSeconds as a key like this ensures the timer resets properly on game mode change.
   }, [initialSeconds, isAwaitingResult]);
 
 
@@ -81,5 +84,3 @@ export const CountdownTimer = ({ initialSeconds, onEnd, onTick, isAwaitingResult
     </div>
   );
 };
-
-    
