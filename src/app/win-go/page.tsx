@@ -68,12 +68,6 @@ const getTimerDuration = (mode: string) => {
     }
 };
 
-const getRemainingSeconds = () => {
-    const now = new Date();
-    const seconds = now.getSeconds();
-    return 30 - (seconds % 30);
-};
-
 const getRemainingSecondsForMode = (mode: string) => {
     const now = new Date();
     const duration = getTimerDuration(mode);
@@ -101,6 +95,7 @@ export default function WinGoPage() {
     const [currentTime, setCurrentTime] = useState("");
     const [period, setPeriod] = useState("");
     const [finalCountdown, setFinalCountdown] = useState(0);
+    const [resultPopup, setResultPopup] = useState<{ show: boolean, message: string, emoji: string }>({ show: false, message: '', emoji: '' });
     
     const generatePeriodNumber = (mode: string) => {
         const now = new Date();
@@ -186,27 +181,28 @@ export default function WinGoPage() {
             return;
         }
 
-        if (!betAmount || betAmount <= 0) {
+        const currentBetAmount = Number(betAmount);
+        if (!currentBetAmount || currentBetAmount <= 0) {
             toast({ variant: "destructive", title: "Invalid Amount", description: "Bet amount must be greater than 0." });
            return;
        }
 
-        if ((balance ?? 0) < betAmount) {
+        if ((balance ?? 0) < currentBetAmount) {
             toast({ variant: "destructive", title: "Insufficient Balance", description: "You do not have enough funds to place this bet." });
             return;
         }
 
         const currentPeriod = generatePeriodNumber(selectedGameMode);
-        const newBet: Bet = { type: selectedBet.type, value: selectedBet.value, amount: Number(betAmount) };
+        const newBet: Bet = { type: selectedBet.type, value: selectedBet.value, amount: currentBetAmount };
         const newBetHistoryItem: BetHistory = { ...newBet, period: currentPeriod, status: 'Pending', winnings: 0 };
         
         setPlacedBets(prev => ({...prev, [selectedGameMode]: [...(prev[selectedGameMode] || []), newBet]}));
         setBetHistories(prev => ({...prev, [selectedGameMode]: [newBetHistoryItem, ...(prev[selectedGameMode] || [])]}));
-        updateBalance(prev => prev - Number(betAmount));
+        updateBalance(prev => prev - currentBetAmount);
         
         toast({
           title: "Bet Placed Successfully",
-          description: `You bet ₹${betAmount} on ${selectedBet.value}.`,
+          description: `You bet ₹${currentBetAmount} on ${selectedBet.value}.`,
         });
 
         setSelectedBet({ type: null, value: null });
@@ -240,6 +236,7 @@ export default function WinGoPage() {
             let totalWinnings = 0;
             const currentPlacedBets = placedBets[selectedGameMode] || [];
             const updatedBetHistory = [...(betHistories[selectedGameMode] || [])];
+            let hasPlacedBets = currentPlacedBets.length > 0;
 
             currentPlacedBets.forEach(bet => {
                 const isWin = checkWin(bet, winningNumber);
@@ -260,18 +257,14 @@ export default function WinGoPage() {
                 }
             });
 
-            if (totalWinnings > 0) {
-                updateBalance(prev => prev + totalWinnings);
-                toast({
-                    title: "Congratulations!",
-                    description: `You won ₹${totalWinnings.toFixed(2)}!`,
-                });
-            } else if (currentPlacedBets.length > 0) {
-                 toast({
-                    variant: "destructive",
-                    title: "Better Luck Next Time!",
-                    description: "You didn't win this round.",
-                });
+            if (hasPlacedBets) {
+                if (totalWinnings > 0) {
+                    updateBalance(prev => prev + totalWinnings);
+                    setResultPopup({ show: true, message: 'You Win!', emoji: '🎉' });
+                } else {
+                    setResultPopup({ show: true, message: 'You Lose', emoji: '😔' });
+                }
+                setTimeout(() => setResultPopup({ show: false, message: '', emoji: '' }), 2000);
             }
             
             setBetHistories(prev => ({...prev, [selectedGameMode]: updatedBetHistory}));
@@ -340,7 +333,7 @@ export default function WinGoPage() {
     const currentGameHistory = gameHistories[selectedGameMode] || [];
 
     return (
-        <div className="bg-gradient-to-b from-destructive/10 via-background to-background text-foreground min-h-screen font-body">
+        <div className="bg-gradient-to-b from-destructive/10 via-background to-background text-foreground min-h-screen font-body relative">
             <header className="bg-destructive/20 text-destructive-foreground p-4 flex items-center justify-between sticky top-0 z-10 shadow-sm backdrop-blur-sm">
                 <Button variant="ghost" size="icon" className="text-destructive" onClick={() => router.back()}>
                     <ChevronLeft className="h-6 w-6" />
@@ -513,7 +506,7 @@ export default function WinGoPage() {
                                         key={m.value}
                                         variant="outline"
                                         className="bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/20"
-                                        onClick={() => setBetAmount(prev => (Number(prev) || 0) * m.value)}
+                                        onClick={() => setBetAmount(prev => (Number(prev) || 10) * m.value)}
                                     >
                                         {m.label}
                                     </Button>
@@ -594,6 +587,15 @@ export default function WinGoPage() {
                 </Tabs>
 
                  <div className="h-20"></div>
+                
+                 {resultPopup.show && (
+                    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center animate-in fade-in-0">
+                        <div className="bg-background/80 backdrop-blur-sm p-8 rounded-2xl flex flex-col items-center gap-4 animate-in zoom-in-95">
+                            <span className="text-6xl">{resultPopup.emoji}</span>
+                            <p className="text-3xl font-bold text-foreground">{resultPopup.message}</p>
+                        </div>
+                    </div>
+                )}
 
                 {finalCountdown > 0 && (
                     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center">
@@ -622,3 +624,5 @@ export default function WinGoPage() {
         </div>
     );
 }
+
+    
