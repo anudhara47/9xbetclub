@@ -253,9 +253,9 @@ export default function AviatorPage() {
                    ))}
                 </div>
 
-                 <Card className="flex-grow w-full max-w-full mx-auto bg-black/40 border-purple-500/20 flex items-center justify-center relative overflow-hidden aspect-[4/6] md:aspect-video">
+                 <Card className="flex-grow w-full max-w-full mx-auto bg-black/40 border-white flex items-center justify-center relative overflow-hidden aspect-[4/6] md:aspect-video">
                      <Image
-                        src="https://placehold.co/400x600.png"
+                        src="https://placehold.co/200x300.png"
                         alt="Game background"
                         layout="fill"
                         objectFit="cover"
