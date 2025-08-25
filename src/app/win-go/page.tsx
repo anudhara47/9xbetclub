@@ -188,7 +188,7 @@ export default function WinGoPage() {
         }
 
         const newBetHistoryItem: BetHistory = { 
-            period: generatePeriodNumber(selectedGameMode), 
+            period: period,
             type: selectedBet.type, 
             value: selectedBet.value, 
             amount: currentBetAmount, 
@@ -217,60 +217,6 @@ export default function WinGoPage() {
             if (finalCountdown > 0) setFinalCountdown(0);
         }
     };
-
-    const handleTimerEnd = useCallback(() => {
-        setIsAwaitingResult(true);
-        setIsBettingLocked(true);
-        setFinalCountdown(0);
-        
-        const finishedPeriod = period;
-        
-        setTimeout(() => {
-            const winningNumber = Math.floor(Math.random() * 10);
-            
-            setGameHistories(prev => {
-                const newHistory = [{ period: finishedPeriod, winningNumber }, ...(prev[selectedGameMode] || [])];
-                return {...prev, [selectedGameMode]: newHistory.slice(0, 10)};
-            });
-            
-            let totalWinnings = 0;
-            let hasPlacedBetsForPeriod = false;
-
-            const updatedBetHistory = (betHistories[selectedGameMode] || []).map(bet => {
-                if (bet.period === finishedPeriod && bet.status === 'Pending') {
-                    hasPlacedBetsForPeriod = true;
-                    const isWin = checkWin(bet, winningNumber);
-                    if (isWin) {
-                        const multiplier = getMultiplier(bet);
-                        const winnings = bet.amount * multiplier;
-                        totalWinnings += winnings;
-                        return { ...bet, status: 'Win' as const, winnings };
-                    } else {
-                        return { ...bet, status: 'Loss' as const };
-                    }
-                }
-                return bet;
-            });
-            
-            if (hasPlacedBetsForPeriod) {
-                if (totalWinnings > 0) {
-                    updateBalance(prev => prev + totalWinnings);
-                    setResultPopup({ show: true, message: 'You Win!', emoji: '🎉', amount: totalWinnings });
-                } else {
-                    setResultPopup({ show: true, message: 'You Lose', emoji: '😔' });
-                }
-            }
-            
-            setBetHistories(prev => ({...prev, [selectedGameMode]: updatedBetHistory}));
-            
-            setPeriod(generatePeriodNumber(selectedGameMode));
-            setIsAwaitingResult(false);
-            setIsBettingLocked(false);
-            
-            setTimeout(() => setResultPopup({ show: false, message: '', emoji: '' }), 2000);
-
-        }, 3000);
-    }, [period, selectedGameMode, betHistories, updateBalance]);
     
     const checkWin = (bet: Bet, winningNumber: number): boolean => {
         const winningColor = getNumberColor(winningNumber);
@@ -318,6 +264,59 @@ export default function WinGoPage() {
         if (num >= 5) properties.push('Big'); else properties.push('Small');
         return properties;
     }
+
+    const handleTimerEnd = useCallback(() => {
+        setIsAwaitingResult(true);
+        setIsBettingLocked(true);
+        setFinalCountdown(0);
+        
+        const finishedPeriod = period;
+        
+        setTimeout(() => {
+            const winningNumber = Math.floor(Math.random() * 10);
+            
+            setGameHistories(prev => {
+                const newHistory = [{ period: finishedPeriod, winningNumber }, ...(prev[selectedGameMode] || [])];
+                return {...prev, [selectedGameMode]: newHistory.slice(0, 10)};
+            });
+            
+            let totalWinnings = 0;
+            let hasPlacedBetsForPeriod = false;
+
+            const updatedBetHistory = (betHistories[selectedGameMode] || []).map(bet => {
+                if (bet.period === finishedPeriod && bet.status === 'Pending') {
+                    hasPlacedBetsForPeriod = true;
+                    const isWin = checkWin(bet, winningNumber);
+                    if (isWin) {
+                        const multiplier = getMultiplier(bet);
+                        const winnings = bet.amount * multiplier;
+                        totalWinnings += winnings;
+                        return { ...bet, status: 'Win' as const, winnings };
+                    } else {
+                        return { ...bet, status: 'Loss' as const };
+                    }
+                }
+                return bet;
+            });
+            
+            if (hasPlacedBetsForPeriod) {
+                if (totalWinnings > 0) {
+                    updateBalance(prev => prev + totalWinnings);
+                    setResultPopup({ show: true, message: 'You Win!', emoji: '🎉', amount: totalWinnings });
+                } else {
+                    setResultPopup({ show: true, message: 'You Lose', emoji: '😔' });
+                }
+                 setTimeout(() => setResultPopup(prev => ({ ...prev, show: false })), 2000);
+            }
+            
+            setBetHistories(prev => ({...prev, [selectedGameMode]: updatedBetHistory}));
+            
+            setPeriod(generatePeriodNumber(selectedGameMode));
+            setIsAwaitingResult(false);
+            setIsBettingLocked(false);
+
+        }, 1500);
+    }, [period, selectedGameMode, betHistories, updateBalance]);
     
     const timerKey = `${selectedGameMode}-${period}`;
     
