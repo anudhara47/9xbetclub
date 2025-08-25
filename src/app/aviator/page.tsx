@@ -6,8 +6,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { RefreshCw, ArrowLeftRight, DollarSign, Plane, User, Users } from 'lucide-react';
+import { RefreshCw, ArrowLeftRight, DollarSign, Plane, User, Users, History } from 'lucide-react';
 import { useBalance } from '@/hooks/use-balance';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 interface BetState {
     betAmount: number;
@@ -270,7 +271,7 @@ const CrashGame = () => {
         if (gameState === 'crashed') {
             const newHistoryItem = { id: roundId, multiplier: multiplier, timestamp: Date.now() };
             setHistory(prevHistory => {
-                const updatedHistory = [newHistoryItem, ...prevHistory].slice(0, 10);
+                const updatedHistory = [newHistoryItem, ...prevHistory].slice(0, 50);
                 if (typeof window !== 'undefined') {
                     localStorage.setItem('aviatorHistory', JSON.stringify(updatedHistory));
                 }
@@ -435,18 +436,40 @@ const CrashGame = () => {
                 </CardContent>
             </Card>
 
-            <Card className="w-full max-w-[600px] bg-secondary/30 border-primary/20 mb-4">
-                <CardContent className="p-2">
-                    <p className="text-sm text-muted-foreground mb-2 text-center">Recent Crashes</p>
-                    <div className="flex items-center justify-center gap-2 overflow-x-auto p-2 bg-black/20 rounded-md">
-                       {history.map((item, index) => (
-                           <span key={`${item.id}-${index}`} className={`px-2 py-1 rounded-md text-xs font-bold ${item.multiplier < 2 ? 'text-blue-400' : item.multiplier < 10 ? 'text-purple-400' : 'text-pink-400'}`}>
-                               {item.multiplier.toFixed(2)}x
-                           </span>
-                       ))}
+            <Dialog>
+                <DialogTrigger asChild>
+                    <Card className="w-full max-w-[600px] bg-secondary/30 border-primary/20 mb-4 cursor-pointer hover:bg-secondary/50">
+                        <CardContent className="p-2">
+                            <p className="text-sm text-muted-foreground mb-2 text-center flex items-center justify-center gap-2">
+                                <History className="h-4 w-4" /> Recent Crashes
+                            </p>
+                            <div className="flex items-center justify-center gap-2 overflow-x-auto p-2 bg-black/20 rounded-md">
+                               {history.slice(0, 10).map((item, index) => (
+                                   <span key={`${item.id}-${index}`} className={`px-2 py-1 rounded-md text-xs font-bold ${item.multiplier < 2 ? 'text-blue-400' : item.multiplier < 10 ? 'text-purple-400' : 'text-pink-400'}`}>
+                                       {item.multiplier.toFixed(2)}x
+                                   </span>
+                               ))}
+                            </div>
+                        </CardContent>
+                    </Card>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Last 50 Crash Results</DialogTitle>
+                    </DialogHeader>
+                    <div className="max-h-[60vh] overflow-y-auto p-1">
+                        <div className="grid grid-cols-4 gap-2 text-center">
+                            {history.map((item, index) => (
+                                <div key={`${item.id}-${index}`} className="p-2 bg-secondary/50 rounded-md">
+                                    <span className={`font-bold ${item.multiplier < 2 ? 'text-blue-400' : item.multiplier < 10 ? 'text-purple-400' : 'text-pink-400'}`}>
+                                        {item.multiplier.toFixed(2)}x
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                </CardContent>
-            </Card>
+                </DialogContent>
+            </Dialog>
             
             <div className="w-full max-w-[600px] space-y-4 mb-4">
                 <BetPanel betState={bet1} setBetState={setBet1} betIndex={1} />
