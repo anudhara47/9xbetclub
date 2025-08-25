@@ -9,6 +9,12 @@ import { Input } from '@/components/ui/input';
 import { RefreshCw, ArrowLeftRight, DollarSign, Plane } from 'lucide-react';
 import { useBalance } from '@/hooks/use-balance';
 
+interface BetState {
+    betAmount: number;
+    isBetPlaced: boolean;
+    currentBet: number | null;
+}
+
 const CrashGame = () => {
     const router = useRouter();
     const [gameState, setGameState] = useState<'waiting' | 'counting' | 'crashed'>('waiting');
@@ -20,9 +26,8 @@ const CrashGame = () => {
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [history, setHistory] = useState<{ id: string, multiplier: number, timestamp: number }[]>([]);
 
-    const [betAmount, setBetAmount] = useState(10.00);
-    const [isBetPlaced, setIsBetPlaced] = useState(false);
-    const [currentBet, setCurrentBet] = useState<number | null>(null);
+    const [bet1, setBet1] = useState<BetState>({ betAmount: 10.00, isBetPlaced: false, currentBet: null });
+    const [bet2, setBet2] = useState<BetState>({ betAmount: 10.00, isBetPlaced: false, currentBet: null });
     
     const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -30,7 +35,6 @@ const CrashGame = () => {
         if (isRefreshing) return;
         setIsRefreshing(true);
         setTimeout(() => {
-            // This is just for visual effect now, real balance is managed by the hook
             setIsRefreshing(false);
         }, 1500);
     };
@@ -46,57 +50,65 @@ const CrashGame = () => {
         setMultiplier(1.00);
         const newCrashPoint = parseFloat((1 + Math.random() * 99).toFixed(2));
         setCrashPoint(newCrashPoint);
-        if (isBetPlaced) { 
-            setCurrentBet(betAmount);
-        } else {
-            setCurrentBet(null);
-        }
+        if (bet1.isBetPlaced) { setBet1(prev => ({...prev, currentBet: prev.betAmount})); }
+        else { setBet1(prev => ({...prev, currentBet: null})); }
+        if (bet2.isBetPlaced) { setBet2(prev => ({...prev, currentBet: prev.betAmount})); }
+        else { setBet2(prev => ({...prev, currentBet: null})); }
     };
     
-    const handlePlaceBet = () => {
-        if (gameState !== 'waiting' && gameState !== 'crashed') {
-            return;
-        }
-        if (betAmount > (balance ?? 0)) {
-            return;
-        }
+    const handlePlaceBet = (betIndex: 1 | 2) => {
+        const betState = betIndex === 1 ? bet1 : bet2;
+        const setBetState = betIndex === 1 ? setBet1 : setBet2;
+
+        if (gameState !== 'waiting' && gameState !== 'crashed') return;
+        if (betState.betAmount > (balance ?? 0)) return;
         
-        if (!isBetPlaced) {
-            updateBalance(prev => prev - betAmount);
+        if (!betState.isBetPlaced) {
+            updateBalance(prev => prev - betState.betAmount);
         }
 
-        setIsBetPlaced(true);
+        setBetState(prev => ({...prev, isBetPlaced: true}));
     };
 
-    const handleCancelBet = () => {
-        if ((gameState !== 'waiting' && gameState !== 'crashed') || !isBetPlaced) {
-            return;
-        }
-        updateBalance(prev => prev + betAmount);
-        setIsBetPlaced(false);
+    const handleCancelBet = (betIndex: 1 | 2) => {
+        const betState = betIndex === 1 ? bet1 : bet2;
+        const setBetState = betIndex === 1 ? setBet1 : setBet2;
+
+        if ((gameState !== 'waiting' && gameState !== 'crashed') || !betState.isBetPlaced) return;
+        updateBalance(prev => prev + betState.betAmount);
+        setBetState(prev => ({...prev, isBetPlaced: false}));
     };
 
-    const handleCashOut = () => {
-        if(gameState === 'counting' && currentBet !== null) {
-            const winnings = currentBet * multiplier;
+    const handleCashOut = (betIndex: 1 | 2) => {
+        const betState = betIndex === 1 ? bet1 : bet2;
+        const setBetState = betIndex === 1 ? setBet1 : setBet2;
+
+        if(gameState === 'counting' && betState.currentBet !== null) {
+            const winnings = betState.currentBet * multiplier;
             updateBalance(prev => prev + winnings);
-            setCurrentBet(null);
-            setIsBetPlaced(false);
+            setBetState(prev => ({ ...prev, currentBet: null, isBetPlaced: false }));
         }
     };
     
-    const adjustBetAmount = (operation: 'half' | 'double' | 'max') => {
+    const adjustBetAmount = (betIndex: 1 | 2, operation: 'half' | 'double' | 'max') => {
+        const setBetState = betIndex === 1 ? setBet1 : setBet2;
         const currentBalance = balance ?? 0;
-        if (operation === 'half') {
-            setBetAmount(prev => parseFloat(Math.max(1, prev / 2).toFixed(2)));
-        } else if (operation === 'double') {
-            setBetAmount(prev => parseFloat(Math.min(currentBalance, prev * 2).toFixed(2)));
-        } else if (operation === 'max') {
-            setBetAmount(currentBalance);
-        }
+        
+        setBetState(prev => {
+            let newAmount;
+            if (operation === 'half') {
+                newAmount = parseFloat(Math.max(1, prev.betAmount / 2).toFixed(2));
+            } else if (operation === 'double') {
+                newAmount = parseFloat(Math.min(currentBalance, prev.betAmount * 2).toFixed(2));
+            } else if (operation === 'max') {
+                newAmount = currentBalance;
+            } else {
+                newAmount = prev.betAmount;
+            }
+            return { ...prev, betAmount: newAmount };
+        });
     }
 
-    // Load history from localStorage on initial mount
     useEffect(() => {
         if (typeof window !== 'undefined') {
             const savedHistory = localStorage.getItem('aviatorHistory');
@@ -111,7 +123,6 @@ const CrashGame = () => {
         startNewRound();
     }, []);
     
-    // Game state management logic
     useEffect(() => {
         let timer: NodeJS.Timeout;
     
@@ -120,9 +131,8 @@ const CrashGame = () => {
                 timer = setTimeout(() => setWaitTimer(prev => prev - 1), 1000);
             } else {
                 setGameState('counting');
-                if (isBetPlaced) {
-                    setCurrentBet(betAmount);
-                }
+                if (bet1.isBetPlaced) { setBet1(prev => ({ ...prev, currentBet: prev.betAmount })); }
+                if (bet2.isBetPlaced) { setBet2(prev => ({ ...prev, currentBet: prev.betAmount })); }
             }
         }
     
@@ -134,7 +144,6 @@ const CrashGame = () => {
                         setGameState('crashed');
                         return crashPoint;
                     }
-                    // Speed up after 10x
                     const increment = prev < 10 ? 0.01 : 0.05;
                     const newMultiplier = parseFloat((prev + increment).toFixed(2));
                     
@@ -161,8 +170,8 @@ const CrashGame = () => {
                 return updatedHistory;
             });
             
-            setIsBetPlaced(false);
-            setCurrentBet(null);
+            setBet1(prev => ({...prev, isBetPlaced: false, currentBet: null}));
+            setBet2(prev => ({...prev, isBetPlaced: false, currentBet: null}));
     
             timer = setTimeout(() => {
                 startNewRound();
@@ -175,8 +184,7 @@ const CrashGame = () => {
                 clearInterval(intervalRef.current);
             }
         };
-    }, [gameState, waitTimer, crashPoint, isBetPlaced, betAmount, roundId, multiplier]);
-
+    }, [gameState, waitTimer, crashPoint, bet1.isBetPlaced, bet2.isBetPlaced, bet1.betAmount, bet2.betAmount, roundId, multiplier]);
 
     const renderContent = () => {
         const maxMultiplierForAnim = 15;
@@ -215,28 +223,63 @@ const CrashGame = () => {
         }
     }
     
-    const betButtonText = () => {
-        if (gameState === 'counting' && currentBet !== null) return `Cash Out ₹${(currentBet * multiplier).toFixed(2)}`;
-        if ((gameState === 'waiting' || gameState === 'crashed') && isBetPlaced) return 'Cancel';
-        if (gameState === 'counting' && currentBet === null) return 'Waiting for next round';
-        return 'Bet';
-    }
-    
-    const betButtonAction = () => {
-        if (gameState === 'counting' && currentBet !== null) return handleCashOut;
-        if ((gameState === 'waiting' || gameState === 'crashed') && isBetPlaced) return handleCancelBet;
-        return handlePlaceBet;
-    }
+    const BetPanel = ({ betState, setBetState, betIndex }: { betState: BetState, setBetState: React.Dispatch<React.SetStateAction<BetState>>, betIndex: 1 | 2 }) => {
+        const betButtonText = () => {
+            if (gameState === 'counting' && betState.currentBet !== null) return `Cash Out ₹${(betState.currentBet * multiplier).toFixed(2)}`;
+            if ((gameState === 'waiting' || gameState === 'crashed') && betState.isBetPlaced) return 'Cancel';
+            if (gameState === 'counting' && betState.currentBet === null && betState.isBetPlaced) return 'Waiting for next round';
+            return 'Bet';
+        }
 
-    const getBetButtonColor = () => {
-        if (gameState === 'counting' && currentBet !== null) return 'bg-orange-500 hover:bg-orange-600';
-        if ((gameState === 'waiting' || gameState === 'crashed') && isBetPlaced) return 'bg-red-500 hover:bg-red-600';
-        return 'bg-green-500 hover:bg-green-600';
-    }
+        const betButtonAction = () => {
+            if (gameState === 'counting' && betState.currentBet !== null) return () => handleCashOut(betIndex);
+            if ((gameState === 'waiting' || gameState === 'crashed') && betState.isBetPlaced) return () => handleCancelBet(betIndex);
+            return () => handlePlaceBet(betIndex);
+        }
 
-    const isBetButtonDisabled = () => {
-        if (gameState === 'counting' && currentBet === null && isBetPlaced) return true; // Waiting for round to start after betting
-        return false;
+        const getBetButtonColor = () => {
+            if (gameState === 'counting' && betState.currentBet !== null) return 'bg-orange-500 hover:bg-orange-600';
+            if ((gameState === 'waiting' || gameState === 'crashed') && betState.isBetPlaced) return 'bg-red-500 hover:bg-red-600';
+            return 'bg-green-500 hover:bg-green-600';
+        }
+
+        const isBetButtonDisabled = () => {
+            if (gameState === 'counting' && betState.currentBet === null && betState.isBetPlaced) return true;
+            return false;
+        }
+
+        return (
+            <div className="bg-card p-4 rounded-lg space-y-3">
+                <div className="relative">
+                    <Input 
+                        type="number" 
+                        value={betState.betAmount}
+                        onChange={(e) => setBetState(prev => ({...prev, betAmount: parseFloat(e.target.value) || 0}))}
+                        className="pr-12 text-lg h-12"
+                        disabled={betState.isBetPlaced && gameState !== 'crashed' && gameState !== 'waiting'}
+                    />
+                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                    <Button size="sm" variant="outline" onClick={() => setBetState(prev => ({...prev, betAmount: 100}))} disabled={betState.isBetPlaced}>100</Button>
+                    <Button size="sm" variant="outline" onClick={() => setBetState(prev => ({...prev, betAmount: 500}))} disabled={betState.isBetPlaced}>500</Button>
+                    <Button size="sm" variant="outline" onClick={() => setBetState(prev => ({...prev, betAmount: 1000}))} disabled={betState.isBetPlaced}>1k</Button>
+                    <Button size="sm" variant="outline" onClick={() => setBetState(prev => ({...prev, betAmount: 5000}))} disabled={betState.isBetPlaced}>5k</Button>
+                </div>
+                 <div className="grid grid-cols-3 gap-2">
+                    <Button size="sm" variant="secondary" onClick={() => adjustBetAmount(betIndex, 'half')} disabled={betState.isBetPlaced}>1/2</Button>
+                    <Button size="sm" variant="secondary" onClick={() => adjustBetAmount(betIndex, 'double')} disabled={betState.isBetPlaced}>2x</Button>
+                    <Button size="sm" variant="secondary" onClick={() => adjustBetAmount(betIndex, 'max')} disabled={betState.isBetPlaced}>Max</Button>
+                </div>
+                <Button 
+                    className={`w-full h-14 text-lg font-bold text-white shadow-lg transition-colors duration-200 ${getBetButtonColor()}`}
+                    onClick={betButtonAction()}
+                    disabled={isBetButtonDisabled()}
+                >
+                    {betButtonText()}
+                </Button>
+            </div>
+        );
     }
 
 
@@ -290,57 +333,8 @@ const CrashGame = () => {
             <Card className="w-full max-w-[600px] bg-secondary/30 border-primary/20">
                 <CardContent className="p-4 space-y-4">
                     <div className="space-y-4">
-                        <div className="bg-card p-4 rounded-lg space-y-3">
-                             <div className="relative">
-                                <Input 
-                                    type="number" 
-                                    value={betAmount}
-                                    onChange={(e) => setBetAmount(parseFloat(e.target.value) || 0)}
-                                    className="pr-12 text-lg h-12"
-                                    disabled={isBetPlaced && gameState !== 'crashed' && gameState !== 'waiting'}
-                                />
-                                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
-                            </div>
-                            <div className="grid grid-cols-4 gap-2">
-                                <Button size="sm" variant="outline" onClick={() => setBetAmount(100)} disabled={isBetPlaced}>100</Button>
-                                <Button size="sm" variant="outline" onClick={() => setBetAmount(500)} disabled={isBetPlaced}>500</Button>
-                                <Button size="sm" variant="outline" onClick={() => setBetAmount(1000)} disabled={isBetPlaced}>1k</Button>
-                                <Button size="sm" variant="outline" onClick={() => setBetAmount(5000)} disabled={isBetPlaced}>5k</Button>
-                            </div>
-                             <div className="grid grid-cols-3 gap-2">
-                                <Button size="sm" variant="secondary" onClick={() => adjustBetAmount('half')} disabled={isBetPlaced}>1/2</Button>
-                                <Button size="sm" variant="secondary" onClick={() => adjustBetAmount('double')} disabled={isBetPlaced}>2x</Button>
-                                <Button size="sm" variant="secondary" onClick={() => adjustBetAmount('max')} disabled={isBetPlaced}>Max</Button>
-                            </div>
-                            <Button 
-                                className={`w-full h-14 text-lg font-bold text-white shadow-lg transition-colors duration-200 ${getBetButtonColor()}`}
-                                onClick={betButtonAction()}
-                                disabled={isBetButtonDisabled()}
-                            >
-                                {betButtonText()}
-                            </Button>
-                        </div>
-
-                         <div className="bg-card p-4 rounded-lg space-y-3 flex flex-col justify-between opacity-50">
-                            <div className="relative">
-                                <Input type="number" placeholder="10.00" className="pr-12 text-lg h-12" disabled />
-                                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
-                            </div>
-                            <div className="grid grid-cols-4 gap-2">
-                                <Button size="sm" variant="outline" disabled>100</Button>
-                                <Button size="sm" variant="outline" disabled>500</Button>
-                                <Button size="sm" variant="outline" disabled>1k</Button>
-                                <Button size="sm" variant="outline" disabled>5k</Button>
-                            </div>
-                             <div className="grid grid-cols-3 gap-2">
-                                <Button size="sm" variant="secondary" disabled>1/2</Button>
-                                <Button size="sm" variant="secondary" disabled>2x</Button>
-                                <Button size="sm" variant="secondary" disabled>Max</Button>
-                            </div>
-                            <Button className="w-full h-14 text-lg font-bold text-white shadow-lg bg-green-500" disabled>
-                                Bet
-                            </Button>
-                        </div>
+                        <BetPanel betState={bet1} setBetState={setBet1} betIndex={1} />
+                        <BetPanel betState={bet2} setBetState={setBet2} betIndex={2} />
                     </div>
                 </CardContent>
             </Card>
@@ -353,3 +347,5 @@ const CrashGame = () => {
 export default function AviatorPage() {
     return <CrashGame />;
 }
+
+    
