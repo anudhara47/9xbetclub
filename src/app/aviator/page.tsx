@@ -16,6 +16,22 @@ interface BetState {
     currentBet: number | null;
 }
 
+interface AllBet {
+    user: string;
+    amount: number;
+    multiplier: number | 'Cashed Out' | 'Waiting...';
+    cashedOut: boolean;
+}
+
+interface MyBetHistory {
+    round: string;
+    amount: number;
+    result: 'Win' | 'Loss';
+    winnings: number;
+}
+
+const generateRandomUsername = () => `Player***${Math.random().toString(36).substr(2, 3)}`;
+
 const CrashGame = () => {
     const router = useRouter();
     const [gameState, setGameState] = useState<'waiting' | 'counting' | 'crashed'>('waiting');
@@ -26,6 +42,9 @@ const CrashGame = () => {
     const { balance, updateBalance, isLoaded } = useBalance();
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [history, setHistory] = useState<{ id: string, multiplier: number, timestamp: number }[]>([]);
+    
+    const [allBets, setAllBets] = useState<AllBet[]>([]);
+    const [myBetsHistory, setMyBetsHistory] = useState<MyBetHistory[]>([]);
 
     const [bet1, setBet1] = useState<BetState>({ betAmount: 10.00, isBetPlaced: false, currentBet: null });
     const [bet2, setBet2] = useState<BetState>({ betAmount: 10.00, isBetPlaced: false, currentBet: null });
@@ -43,6 +62,34 @@ const CrashGame = () => {
     const generateRoundId = () => {
         return `R-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
     }
+    
+    const generateDemoBets = () => {
+        const demoBets: AllBet[] = [];
+        const numBets = 5 + Math.floor(Math.random() * 10);
+        for(let i = 0; i < numBets; i++) {
+            demoBets.push({
+                user: generateRandomUsername(),
+                amount: Math.floor(Math.random() * 500) + 10,
+                multiplier: 'Waiting...',
+                cashedOut: false,
+            });
+        }
+        setAllBets(demoBets);
+    }
+    
+    const updateDemoBets = () => {
+        setAllBets(prevAllBets => {
+            return prevAllBets.map(bet => {
+                if (!bet.cashedOut && Math.random() < 0.05) { // 5% chance to cash out on each tick
+                    return { ...bet, multiplier: 'Cashed Out', cashedOut: true };
+                }
+                if (!bet.cashedOut) {
+                    return { ...bet, multiplier: multiplier }
+                }
+                return bet;
+            })
+        });
+    }
 
     const startNewRound = () => {
         setRoundId(generateRoundId());
@@ -51,6 +98,9 @@ const CrashGame = () => {
         setMultiplier(1.00);
         const newCrashPoint = parseFloat((1 + Math.random() * 99).toFixed(2));
         setCrashPoint(newCrashPoint);
+        
+        generateDemoBets();
+
         if (bet1.isBetPlaced) { setBet1(prev => ({...prev, currentBet: prev.betAmount})); }
         else { setBet1(prev => ({...prev, currentBet: null})); }
         if (bet2.isBetPlaced) { setBet2(prev => ({...prev, currentBet: prev.betAmount})); }
@@ -75,7 +125,7 @@ const CrashGame = () => {
         const betState = betIndex === 1 ? bet1 : bet2;
         const setBetState = betIndex === 1 ? setBet1 : setBet2;
 
-        if ((gameState !== 'waiting' && gameState !== 'crashed') || !betState.isBetPlaced) return;
+        if ((gameState !== 'waiting' || gameState !== 'crashed') || !betState.isBetPlaced) return;
         updateBalance(prev => prev + betState.betAmount);
         setBetState(prev => ({...prev, isBetPlaced: false}));
     };
@@ -87,6 +137,10 @@ const CrashGame = () => {
         if(gameState === 'counting' && betState.currentBet !== null) {
             const winnings = betState.currentBet * multiplier;
             updateBalance(prev => prev + winnings);
+            
+            const newHistory: MyBetHistory = { round: roundId, amount: betState.currentBet, result: 'Win', winnings };
+            setMyBetsHistory(prev => [newHistory, ...prev]);
+
             setBetState(prev => ({ ...prev, currentBet: null, isBetPlaced: false }));
         }
     };
@@ -155,6 +209,7 @@ const CrashGame = () => {
                     }
                     return newMultiplier;
                 });
+                updateDemoBets();
             };
     
             const getDelay = () => (multiplier < 10 ? 50 : 25);
@@ -170,6 +225,15 @@ const CrashGame = () => {
                 }
                 return updatedHistory;
             });
+            
+            if (bet1.currentBet !== null) {
+                const newHistory: MyBetHistory = { round: roundId, amount: bet1.currentBet, result: 'Loss', winnings: 0 };
+                setMyBetsHistory(prev => [newHistory, ...prev]);
+            }
+             if (bet2.currentBet !== null) {
+                const newHistory: MyBetHistory = { round: roundId, amount: bet2.currentBet, result: 'Loss', winnings: 0 };
+                setMyBetsHistory(prev => [newHistory, ...prev]);
+            }
             
             setBet1(prev => ({...prev, isBetPlaced: false, currentBet: null}));
             setBet2(prev => ({...prev, isBetPlaced: false, currentBet: null}));
@@ -283,20 +347,6 @@ const CrashGame = () => {
         );
     }
     
-    const allBets = [
-        {user: 'Player***123', amount: '₹50.00', multiplier: '2.5x'},
-        {user: 'Pro***Gamer', amount: '₹100.00', multiplier: 'Cashed Out'},
-        {user: 'Lucky***77', amount: '₹20.00', multiplier: '1.8x'},
-        {user: 'High***Roller', amount: '₹500.00', multiplier: 'Waiting...'},
-    ];
-    
-    const myBets = [
-        {round: 'R-169...-f8wef', amount: '₹50.00', result: 'Win', winnings: '₹125.00'},
-        {round: 'R-169...-a9dfg', amount: '₹100.00', result: 'Loss', winnings: '₹0.00'},
-        {round: 'R-169...-s7hyt', amount: '₹20.00', result: 'Win', winnings: '₹36.00'},
-    ];
-
-
     return (
          <div className="flex flex-col items-center justify-start min-h-screen bg-background p-4 pt-8 pb-16">
             <Card className="w-full max-w-md bg-secondary/30 border-primary/20 mb-4">
@@ -344,14 +394,10 @@ const CrashGame = () => {
                 </CardContent>
             </Card>
             
-            <Card className="w-full max-w-[600px] bg-secondary/30 border-primary/20 mb-4">
-                <CardContent className="p-4 space-y-4">
-                    <div className="space-y-4">
-                        <BetPanel betState={bet1} setBetState={setBet1} betIndex={1} />
-                        <BetPanel betState={bet2} setBetState={setBet2} betIndex={2} />
-                    </div>
-                </CardContent>
-            </Card>
+            <div className="w-full max-w-[600px] space-y-4 mb-4">
+                <BetPanel betState={bet1} setBetState={setBet1} betIndex={1} />
+                <BetPanel betState={bet2} setBetState={setBet2} betIndex={2} />
+            </div>
 
             <Card className="w-full max-w-[600px] bg-secondary/30 border-primary/20">
                 <Tabs defaultValue="all-bets" className="w-full">
@@ -360,8 +406,8 @@ const CrashGame = () => {
                         <TabsTrigger value="my-bets"><User className="mr-2 h-4 w-4"/>My Bets</TabsTrigger>
                     </TabsList>
                     <TabsContent value="all-bets">
-                        <div className="p-2 space-y-2">
-                            <div className="grid grid-cols-3 text-center text-sm font-semibold py-2 bg-black/20 rounded-t-md">
+                        <div className="p-2 space-y-2 max-h-60 overflow-y-auto">
+                            <div className="grid grid-cols-3 text-center text-sm font-semibold py-2 bg-black/20 rounded-t-md sticky top-0">
                                 <span>User</span>
                                 <span>Amount</span>
                                 <span>Multiplier</span>
@@ -369,28 +415,34 @@ const CrashGame = () => {
                             {allBets.map((bet, i) => (
                                  <div key={i} className="grid grid-cols-3 text-center text-sm items-center py-2 border-b border-border/50">
                                     <span>{bet.user}</span>
-                                    <span>{bet.amount}</span>
-                                    <span className={bet.multiplier.includes('Cashed') ? 'text-green-400' : 'text-muted-foreground'}>{bet.multiplier}</span>
+                                    <span>₹{bet.amount.toFixed(2)}</span>
+                                    <span className={bet.multiplier === 'Cashed Out' ? 'text-green-400' : 'text-muted-foreground'}>
+                                        {typeof bet.multiplier === 'number' ? `${bet.multiplier.toFixed(2)}x` : bet.multiplier}
+                                    </span>
                                 </div>
                             ))}
                         </div>
                     </TabsContent>
                     <TabsContent value="my-bets">
-                         <div className="p-2 space-y-2">
-                            <div className="grid grid-cols-4 text-center text-sm font-semibold py-2 bg-black/20 rounded-t-md">
+                         <div className="p-2 space-y-2 max-h-60 overflow-y-auto">
+                            <div className="grid grid-cols-4 text-center text-sm font-semibold py-2 bg-black/20 rounded-t-md sticky top-0">
                                 <span>Round</span>
                                 <span>Amount</span>
                                 <span>Result</span>
                                 <span>Winnings</span>
                             </div>
-                            {myBets.map((bet, i) => (
+                            {myBetsHistory.length > 0 ? myBetsHistory.map((bet, i) => (
                                  <div key={i} className="grid grid-cols-4 text-center text-xs items-center py-2 border-b border-border/50">
                                     <span className="truncate">{bet.round}</span>
-                                    <span>{bet.amount}</span>
+                                    <span>₹{bet.amount.toFixed(2)}</span>
                                     <span className={bet.result === 'Win' ? 'text-green-400 font-bold' : 'text-red-400'}>{bet.result}</span>
-                                    <span className="font-bold">{bet.winnings}</span>
+                                    <span className="font-bold">₹{bet.winnings.toFixed(2)}</span>
                                 </div>
-                            ))}
+                            )) : (
+                                <div className="text-center py-8 text-sm text-muted-foreground">
+                                    You haven't placed any bets yet.
+                                </div>
+                            )}
                         </div>
                     </TabsContent>
                 </Tabs>
@@ -404,5 +456,3 @@ const CrashGame = () => {
 export default function AviatorPage() {
     return <CrashGame />;
 }
-
-    
