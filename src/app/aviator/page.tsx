@@ -98,7 +98,7 @@ const CrashGame = () => {
     }
 
     return (
-         <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4">
+         <div className="flex flex-col items-center justify-start min-h-screen bg-background p-4 pt-8">
             <Card className="w-full max-w-[600px] h-[200px] border-2 border-white bg-black">
                 <CardContent className="h-full flex flex-col items-center justify-center relative">
                     {renderContent()}
