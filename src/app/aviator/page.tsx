@@ -236,8 +236,8 @@ export default function AviatorPage() {
 
             <div className="flex-grow flex flex-col p-2 space-y-2">
                 <div className="flex items-center justify-center gap-2 overflow-x-auto p-2 bg-black/20 rounded-md">
-                   {history.map(item => (
-                       <span key={item.id} className={`px-2 py-1 rounded-md text-xs font-bold ${item.multiplier < 2 ? 'text-blue-400' : item.multiplier < 5 ? 'text-purple-400' : 'text-pink-400'}`}>
+                   {history.map((item, index) => (
+                       <span key={`${item.id}-${index}`} className={`px-2 py-1 rounded-md text-xs font-bold ${item.multiplier < 2 ? 'text-blue-400' : item.multiplier < 5 ? 'text-purple-400' : 'text-pink-400'}`}>
                            {item.multiplier.toFixed(2)}x
                        </span>
                    ))}
@@ -296,5 +296,7 @@ export default function AviatorPage() {
         </div>
     );
 }
+
+    
 
     
