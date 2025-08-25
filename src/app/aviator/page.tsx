@@ -102,24 +102,24 @@ const CrashGame = () => {
         const totalBet = Math.max(bet1Amount, bet2Amount);
         
         let newCrashPoint;
-        if (totalBet > 50) {
-            // Higher bets, lower crash point
-             const lowMultipliers = [1.0, 1.1, 1.2, 1.3, 1.6, 1.9];
-             if (Math.random() < 0.75) { // 75% chance of a low crash
-                 newCrashPoint = lowMultipliers[Math.floor(Math.random() * lowMultipliers.length)];
-             } else { // 25% chance of a slightly higher crash
-                 newCrashPoint = parseFloat((2 + Math.random() * 3).toFixed(2)); // 2x to 5x
-             }
-        } else if (totalBet >= 10 && totalBet <= 50) {
-            // Medium bets, higher potential
-            if (Math.random() < 0.6) { // 60% chance of a good run
-                newCrashPoint = parseFloat((2 + Math.random() * 18).toFixed(2)); // 2x to 20x
-            } else { // 40% chance of a lower run
-                newCrashPoint = parseFloat((1 + Math.random() * 2).toFixed(2)); // 1x to 3x
-            }
-        } else {
-            // No bet or small bet, completely random
-            newCrashPoint = parseFloat((1 + Math.random() * 99).toFixed(2));
+        const randomFactor = Math.random();
+
+        // 85% chance of crash between 1.0x and 3.0x
+        if (randomFactor < 0.85) { 
+            newCrashPoint = parseFloat((1 + Math.random() * 2).toFixed(2));
+        } 
+        // 10% chance of crash between 3.0x and 10.0x
+        else if (randomFactor < 0.95) {
+             newCrashPoint = parseFloat((3 + Math.random() * 7).toFixed(2));
+        }
+        // 5% chance of a high multiplier run > 10.0x
+        else {
+            newCrashPoint = parseFloat((10 + Math.random() * 40).toFixed(2));
+        }
+        
+        // Instant crash chance (20% of the time)
+        if (Math.random() < 0.20) {
+            newCrashPoint = 1.00;
         }
 
         setCrashPoint(newCrashPoint);
@@ -334,7 +334,7 @@ const CrashGame = () => {
         }
 
         const isBetButtonDisabled = () => {
-            if (gameState === 'crashed') return true;
+            if (gameState === 'crashed') return false;
             if (betState.isBetPlaced && gameState === 'counting' && betState.currentBet === null) return true;
             return false;
         }
