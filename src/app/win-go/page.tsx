@@ -193,9 +193,13 @@ export default function WinGoPage() {
     };
 
     const handleTimerTick = (seconds: number) => {
-        if (seconds <= 6 && !isBettingLocked) {
-            setIsBettingLocked(true);
-            toast({ variant: "destructive", title: "Betting Locked", description: "Betting for this round is now closed."});
+        if (seconds <= 3) {
+            if (!isBettingLocked) {
+                setIsBettingLocked(true);
+                toast({ variant: "destructive", title: "Betting Locked", description: "Betting for this round is now closed." });
+            }
+        } else if (isBettingLocked) {
+            setIsBettingLocked(false);
         }
     };
 
@@ -437,7 +441,6 @@ export default function WinGoPage() {
                                 key={timerKey}
                                 initialSeconds={getTimerDuration(selectedGameMode)} 
                                 onEnd={handleTimerEnd}
-                                onTick={handleTimerTick}
                                 isAwaitingResult={isAwaitingResult}
                             />
                              <p className="text-sm font-mono mt-1">{period}</p>

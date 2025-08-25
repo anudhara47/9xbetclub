@@ -7,11 +7,10 @@ import { Loader2 } from 'lucide-react';
 interface CountdownTimerProps {
   initialSeconds: number;
   onEnd: () => void;
-  onTick?: (secondsLeft: number) => void;
   isAwaitingResult: boolean;
 }
 
-export const CountdownTimer = ({ initialSeconds, onEnd, onTick, isAwaitingResult }: CountdownTimerProps) => {
+export const CountdownTimer = ({ initialSeconds, onEnd, isAwaitingResult }: CountdownTimerProps) => {
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -29,14 +28,11 @@ export const CountdownTimer = ({ initialSeconds, onEnd, onTick, isAwaitingResult
   };
   
   useEffect(() => {
-    if (onTick) {
-      onTick(secondsLeft);
-    }
     if (secondsLeft === 0) {
         if (intervalRef.current) clearInterval(intervalRef.current);
         onEnd();
     }
-  }, [secondsLeft]);
+  }, [secondsLeft, onEnd]);
   
   useEffect(() => {
     // Clean up interval on component unmount
