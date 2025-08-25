@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,8 @@ const CrashGame = () => {
     const [betAmount, setBetAmount] = useState(10.00);
     const [isBetPlaced, setIsBetPlaced] = useState(false);
     const [currentBet, setCurrentBet] = useState<number | null>(null);
+    
+    const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
     const handleRefreshBalance = () => {
         if (isRefreshing) return;
@@ -116,26 +118,33 @@ const CrashGame = () => {
     // Counting and crash logic
     useEffect(() => {
         if (gameState === 'counting') {
-            const interval = setInterval(() => {
+            const tick = () => {
                 setMultiplier(prev => {
                     const newMultiplier = parseFloat((prev + 0.01).toFixed(2));
                     if (newMultiplier >= crashPoint) {
-                        clearInterval(interval);
+                        if (intervalRef.current) clearInterval(intervalRef.current);
                         setGameState('crashed');
                         return crashPoint;
                     }
                     if (newMultiplier >= 10000) {
-                        clearInterval(interval);
+                        if (intervalRef.current) clearInterval(intervalRef.current);
                         setGameState('crashed');
                         return 10000;
                     }
                     return newMultiplier;
                 });
-            }, 50); // Speed of multiplier increase
+            };
 
-            return () => clearInterval(interval);
+            const getDelay = () => (multiplier < 10 ? 50 : 25);
+
+            intervalRef.current = setInterval(tick, getDelay());
+
+            return () => {
+                if (intervalRef.current) clearInterval(intervalRef.current);
+            };
         }
-    }, [gameState, crashPoint]);
+    }, [gameState, crashPoint, multiplier]);
+
 
     // Crashed state logic
     useEffect(() => {
@@ -334,3 +343,5 @@ const CrashGame = () => {
 export default function AviatorPage() {
     return <CrashGame />;
 }
+
+    
