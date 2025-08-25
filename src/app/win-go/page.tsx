@@ -37,6 +37,7 @@ type BetType = 'color' | 'number' | 'size';
 type BetValue = 'Green' | 'Red' | 'Violet' | number | 'Big' | 'Small';
 
 interface Bet {
+    period: string;
     type: BetType;
     value: BetValue;
     amount: number;
@@ -48,7 +49,6 @@ interface GameResult {
 }
 
 interface BetHistory extends Bet {
-    period: string;
     status: 'Win' | 'Loss' | 'Pending';
     winnings: number;
 }
@@ -76,6 +76,17 @@ const getRemainingSecondsForMode = (mode: string) => {
     return duration - elapsedSecondsInCycle;
 }
 
+const generatePeriodNumber = (mode: string) => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = (now.getMonth() + 1).toString().padStart(2, '0');
+    const day = now.getDate().toString().padStart(2, '0');
+    const totalSecondsInDay = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    const duration = getTimerDuration(mode);
+    const periodCount = Math.floor(totalSecondsInDay / duration) + 1;
+    return `${year}${month}${day}${periodCount.toString().padStart(5, '0')}`;
+};
+
 
 export default function WinGoPage() {
     const router = useRouter();
@@ -86,7 +97,6 @@ export default function WinGoPage() {
     
     const [gameHistories, setGameHistories] = useState<GameHistories>({});
     const [betHistories, setBetHistories] = useState<BetHistories>({});
-    const [placedBets, setPlacedBets] = useState<PlacedBets>({});
 
     const [selectedBet, setSelectedBet] = useState<{type: BetType | null, value: BetValue | null}>({ type: null, value: null });
     const [betAmount, setBetAmount] = useState<number | ''>(10);
@@ -97,21 +107,9 @@ export default function WinGoPage() {
     const [finalCountdown, setFinalCountdown] = useState(0);
     const [resultPopup, setResultPopup] = useState<{ show: boolean, message: string, emoji: string }>({ show: false, message: '', emoji: '' });
     
-    const generatePeriodNumber = (mode: string) => {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = (now.getMonth() + 1).toString().padStart(2, '0');
-        const day = now.getDate().toString().padStart(2, '0');
-        const totalSecondsInDay = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-        const duration = getTimerDuration(mode);
-        const periodCount = Math.floor(totalSecondsInDay / duration) + 1;
-        return `${year}${month}${day}${periodCount.toString().padStart(5, '0')}`;
-    };
-
     const initializeHistories = () => {
         const histories: GameHistories = {};
         const bets: BetHistories = {};
-        const placed: PlacedBets = {};
 
         gameModes.forEach(mode => {
             const history = [];
@@ -124,12 +122,10 @@ export default function WinGoPage() {
             }
             histories[mode.id] = history;
             bets[mode.id] = [];
-            placed[mode.id] = [];
         });
 
         setGameHistories(histories);
         setBetHistories(bets);
-        setPlacedBets(placed);
     };
 
     useEffect(() => {
@@ -193,10 +189,15 @@ export default function WinGoPage() {
         }
 
         const currentPeriod = generatePeriodNumber(selectedGameMode);
-        const newBet: Bet = { type: selectedBet.type, value: selectedBet.value, amount: currentBetAmount };
-        const newBetHistoryItem: BetHistory = { ...newBet, period: currentPeriod, status: 'Pending', winnings: 0 };
+        const newBetHistoryItem: BetHistory = { 
+            period: currentPeriod, 
+            type: selectedBet.type, 
+            value: selectedBet.value, 
+            amount: currentBetAmount, 
+            status: 'Pending', 
+            winnings: 0 
+        };
         
-        setPlacedBets(prev => ({...prev, [selectedGameMode]: [...(prev[selectedGameMode] || []), newBet]}));
         setBetHistories(prev => ({...prev, [selectedGameMode]: [newBetHistoryItem, ...(prev[selectedGameMode] || [])]}));
         updateBalance(prev => prev - currentBetAmount);
         
@@ -219,62 +220,58 @@ export default function WinGoPage() {
         }
     };
 
-    const handleTimerEnd = () => {
+    const handleTimerEnd = useCallback(() => {
         setIsAwaitingResult(true);
         setIsBettingLocked(true);
         setFinalCountdown(0);
-
+        
+        const finishedPeriod = period;
         const winningNumber = Math.floor(Math.random() * 10);
-        const currentPeriod = period;
 
         setTimeout(() => {
             setGameHistories(prev => {
-                const newHistory = [{ period: currentPeriod, winningNumber }, ...(prev[selectedGameMode] || [])];
+                const newHistory = [{ period: finishedPeriod, winningNumber }, ...(prev[selectedGameMode] || [])];
                 return {...prev, [selectedGameMode]: newHistory.slice(0, 10)};
             });
             
             let totalWinnings = 0;
-            const currentPlacedBets = placedBets[selectedGameMode] || [];
-            const updatedBetHistory = [...(betHistories[selectedGameMode] || [])];
-            let hasPlacedBets = currentPlacedBets.length > 0;
+            let hasPlacedBetsForPeriod = false;
 
-            currentPlacedBets.forEach(bet => {
-                const isWin = checkWin(bet, winningNumber);
-                 const betHistoryIndex = updatedBetHistory.findIndex(b => b.period === currentPeriod && b.value === bet.value && b.amount === bet.amount && b.status === 'Pending');
-
-                if (isWin) {
-                    const multiplier = getMultiplier(bet);
-                    const winnings = bet.amount * multiplier;
-                    totalWinnings += winnings;
-                    if(betHistoryIndex !== -1) {
-                        updatedBetHistory[betHistoryIndex].status = 'Win';
-                        updatedBetHistory[betHistoryIndex].winnings = winnings;
-                    }
-                } else {
-                     if(betHistoryIndex !== -1) {
-                        updatedBetHistory[betHistoryIndex].status = 'Loss';
+            const updatedBetHistory = (betHistories[selectedGameMode] || []).map(bet => {
+                if (bet.period === finishedPeriod && bet.status === 'Pending') {
+                    hasPlacedBetsForPeriod = true;
+                    const isWin = checkWin(bet, winningNumber);
+                    if (isWin) {
+                        const multiplier = getMultiplier(bet);
+                        const winnings = bet.amount * multiplier;
+                        totalWinnings += winnings;
+                        return { ...bet, status: 'Win' as const, winnings };
+                    } else {
+                        return { ...bet, status: 'Loss' as const };
                     }
                 }
+                return bet;
             });
-
-            if (hasPlacedBets) {
+            
+            if (hasPlacedBetsForPeriod) {
                 if (totalWinnings > 0) {
                     updateBalance(prev => prev + totalWinnings);
                     setResultPopup({ show: true, message: 'You Win!', emoji: '🎉' });
                 } else {
                     setResultPopup({ show: true, message: 'You Lose', emoji: '😔' });
                 }
-                setTimeout(() => setResultPopup({ show: false, message: '', emoji: '' }), 2000);
             }
             
             setBetHistories(prev => ({...prev, [selectedGameMode]: updatedBetHistory}));
-            setPlacedBets(prev => ({...prev, [selectedGameMode]: []}));
             
             setPeriod(generatePeriodNumber(selectedGameMode));
             setIsAwaitingResult(false);
             setIsBettingLocked(false);
+            
+            setTimeout(() => setResultPopup({ show: false, message: '', emoji: '' }), 2000);
+
         }, 3000);
-    };
+    }, [period, selectedGameMode, betHistories, updateBalance]);
     
     const checkWin = (bet: Bet, winningNumber: number): boolean => {
         const winningColor = getNumberColor(winningNumber);
