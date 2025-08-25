@@ -21,19 +21,21 @@ export const CountdownTimer = ({ initialSeconds, onEnd, onTick, isAwaitingResult
         const newSeconds = prevSeconds - 1;
         if (newSeconds <= 0) {
             if (intervalRef.current) clearInterval(intervalRef.current);
-            onEnd();
             return 0;
         }
         return newSeconds;
       });
     }, 1000);
   };
-
+  
   useEffect(() => {
     if (onTick) {
       onTick(secondsLeft);
     }
-  }, [secondsLeft, onTick]);
+    if (secondsLeft === 0) {
+        onEnd();
+    }
+  }, [secondsLeft, onTick, onEnd]);
   
   useEffect(() => {
     // Clean up interval on component unmount
