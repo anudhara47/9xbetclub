@@ -73,6 +73,7 @@ export default function WinGoPage() {
     const [isBettingLocked, setIsBettingLocked] = useState(false);
     const [currentTime, setCurrentTime] = useState("");
     const [period, setPeriod] = useState("");
+    const [secondsLeft, setSecondsLeft] = useState(getTimerDuration(selectedGameMode));
 
     const getTimerDuration = (mode: string) => {
         switch(mode) {
@@ -137,9 +138,17 @@ export default function WinGoPage() {
             };
             setCurrentTime(now.toLocaleTimeString('en-IN', options));
         }, 1000);
+        setSecondsLeft(getTimerDuration(selectedGameMode));
 
         return () => clearInterval(timer);
     }, [selectedGameMode]);
+
+    useEffect(() => {
+        if (secondsLeft <= 6 && !isBettingLocked) {
+            setIsBettingLocked(true);
+            toast({ variant: "destructive", title: "Betting Locked", description: "Betting for this round is now closed."});
+        }
+    }, [secondsLeft, isBettingLocked, toast]);
 
 
     const handleRefreshBalance = () => {
@@ -193,11 +202,8 @@ export default function WinGoPage() {
         setBetAmount(10);
     };
 
-    const handleTimerTick = (secondsLeft: number) => {
-        if (secondsLeft <= 6 && !isBettingLocked) {
-            setIsBettingLocked(true);
-            toast({ variant: "destructive", title: "Betting Locked", description: "Betting for this round is now closed."});
-        }
+    const handleTimerTick = (seconds: number) => {
+        setSecondsLeft(seconds);
     };
 
     const handleTimerEnd = () => {
@@ -256,7 +262,7 @@ export default function WinGoPage() {
             setPeriod(generatePeriodNumber(selectedGameMode));
             setIsAwaitingResult(false);
             setIsBettingLocked(false);
-
+            setSecondsLeft(getTimerDuration(selectedGameMode));
         }, 3000);
     };
     
@@ -437,7 +443,7 @@ export default function WinGoPage() {
                              <p className="text-sm">Time remaining</p>
                              <CountdownTimer 
                                 key={timerKey}
-                                initialSeconds={getTimerDuration(selectedGameMode)} 
+                                initialSeconds={secondsLeft} 
                                 onEnd={handleTimerEnd}
                                 onTick={handleTimerTick}
                                 isAwaitingResult={isAwaitingResult}
@@ -571,4 +577,5 @@ export default function WinGoPage() {
             </main>
         </div>
     );
-}
+
+    
