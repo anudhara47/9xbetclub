@@ -80,7 +80,7 @@ export default function WinGoPage() {
     const [placedBets, setPlacedBets] = useState<PlacedBets>({});
 
     const [selectedBet, setSelectedBet] = useState<{type: BetType | null, value: BetValue | null}>({ type: null, value: null });
-    const [betAmount, setBetAmount] = useState(10);
+    const [betAmount, setBetAmount] = useState<number | ''>(10);
     const [isAwaitingResult, setIsAwaitingResult] = useState(false);
     const [isBettingLocked, setIsBettingLocked] = useState(false);
     const [currentTime, setCurrentTime] = useState("");
@@ -172,6 +172,11 @@ export default function WinGoPage() {
 
         if ((balance ?? 0) < betAmount) {
             toast({ variant: "destructive", title: "Insufficient Balance", description: "You do not have enough funds to place this bet." });
+            return;
+        }
+        
+        if (betAmount <= 0) {
+             toast({ variant: "destructive", title: "Invalid Amount", description: "Bet amount must be greater than 0." });
             return;
         }
 
@@ -440,6 +445,7 @@ export default function WinGoPage() {
                              <CountdownTimer 
                                 key={timerKey}
                                 initialSeconds={getTimerDuration(selectedGameMode)} 
+                                onTick={handleTimerTick}
                                 onEnd={handleTimerEnd}
                                 isAwaitingResult={isAwaitingResult}
                             />
@@ -482,13 +488,19 @@ export default function WinGoPage() {
                         <div>
                             <Label htmlFor="betAmount" className="text-muted-foreground">Bet Amount</Label>
                             <div className="flex items-center gap-2 mt-1">
-                                <Input id="betAmount" type="number" value={betAmount} onChange={(e) => setBetAmount(Number(e.target.value))} className="h-12 text-lg"/>
+                                <Input 
+                                    id="betAmount" 
+                                    type="number" 
+                                    value={betAmount} 
+                                    onChange={(e) => setBetAmount(e.target.value === '' ? '' : Number(e.target.value))} 
+                                    className="h-12 text-lg"
+                                />
                                 {multipliers.slice(0,3).map(m => (
                                     <Button 
                                         key={m.value}
                                         variant="outline"
                                         className="bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/20"
-                                        onClick={() => setBetAmount(prev => prev * m.value)}
+                                        onClick={() => setBetAmount(prev => (prev || 0) * m.value)}
                                     >
                                         {m.label}
                                     </Button>
@@ -497,7 +509,7 @@ export default function WinGoPage() {
                         </div>
                         
                         <Button onClick={handlePlaceBet} className="w-full h-14 text-lg font-bold bg-destructive/80">
-                            Place Bet (₹{betAmount})
+                            Place Bet (₹{betAmount || 0})
                         </Button>
                     </CardContent>
                 </Card>
@@ -572,5 +584,3 @@ export default function WinGoPage() {
             </main>
         </div>
     );
-
-    
