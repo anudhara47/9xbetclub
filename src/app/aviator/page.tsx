@@ -44,16 +44,9 @@ const CrashGame = () => {
         setGameState('waiting');
         setWaitTimer(10);
         setMultiplier(1.00);
-        // Generate a random crash point with a wider distribution for more variance
         const newCrashPoint = parseFloat((1 + Math.random() * 99).toFixed(2));
         setCrashPoint(newCrashPoint);
-        
-        // If a bet was placed, it is now active for the new round
-        if (isBetPlaced) {
-            setCurrentBet(betAmount);
-        } else {
-            setCurrentBet(null);
-        }
+        setCurrentBet(null);
     };
     
     const handlePlaceBet = () => {
@@ -84,6 +77,7 @@ const CrashGame = () => {
             const winnings = currentBet * multiplier;
             setBalance(prev => prev + winnings);
             setCurrentBet(null);
+            setIsBetPlaced(false);
         }
     };
     
@@ -103,51 +97,46 @@ const CrashGame = () => {
         startNewRound();
     }, []);
     
-    // Waiting timer logic
+    // Game state management logic
     useEffect(() => {
-        if (gameState === 'waiting' && waitTimer > 0) {
-            const timer = setTimeout(() => {
-                setWaitTimer(prev => prev - 1);
-            }, 1000);
-            return () => clearTimeout(timer);
-        } else if (gameState === 'waiting' && waitTimer === 0) {
-            setGameState('counting');
+        let timer: NodeJS.Timeout;
+    
+        if (gameState === 'waiting') {
+            if (waitTimer > 0) {
+                timer = setTimeout(() => setWaitTimer(prev => prev - 1), 1000);
+            } else {
+                setGameState('counting');
+                if (isBetPlaced) {
+                    setCurrentBet(betAmount);
+                }
+            }
         }
-    }, [gameState, waitTimer]);
-
-    // Counting and crash logic
-    useEffect(() => {
+    
         if (gameState === 'counting') {
             const tick = () => {
                 setMultiplier(prev => {
-                    const newMultiplier = parseFloat((prev + 0.01).toFixed(2));
+                    if (prev >= crashPoint) {
+                        if (intervalRef.current) clearInterval(intervalRef.current);
+                        setGameState('crashed');
+                        return crashPoint;
+                    }
+                    // Speed up after 10x
+                    const increment = prev < 10 ? 0.01 : 0.05;
+                    const newMultiplier = parseFloat((prev + increment).toFixed(2));
+                    
                     if (newMultiplier >= crashPoint) {
                         if (intervalRef.current) clearInterval(intervalRef.current);
                         setGameState('crashed');
                         return crashPoint;
                     }
-                    if (newMultiplier >= 10000) {
-                        if (intervalRef.current) clearInterval(intervalRef.current);
-                        setGameState('crashed');
-                        return 10000;
-                    }
                     return newMultiplier;
                 });
             };
-
+    
             const getDelay = () => (multiplier < 10 ? 50 : 25);
-
             intervalRef.current = setInterval(tick, getDelay());
-
-            return () => {
-                if (intervalRef.current) clearInterval(intervalRef.current);
-            };
         }
-    }, [gameState, crashPoint, multiplier]);
-
-
-    // Crashed state logic
-    useEffect(() => {
+    
         if (gameState === 'crashed') {
             setHistory(prevHistory => [
                 { id: roundId, multiplier: multiplier },
@@ -156,13 +145,19 @@ const CrashGame = () => {
             
             setIsBetPlaced(false);
             setCurrentBet(null);
-
-            const timer = setTimeout(() => {
+    
+            timer = setTimeout(() => {
                 startNewRound();
-            }, 3000); 
-            return () => clearTimeout(timer);
+            }, 3000);
         }
-    }, [gameState, roundId, multiplier]);
+    
+        return () => {
+            clearTimeout(timer);
+            if (intervalRef.current) {
+                clearInterval(intervalRef.current);
+            }
+        };
+    }, [gameState, waitTimer, crashPoint, isBetPlaced, betAmount, roundId, multiplier]);
 
 
     const renderContent = () => {
@@ -222,10 +217,9 @@ const CrashGame = () => {
     }
 
     const isBetButtonDisabled = () => {
-        if (gameState === 'counting' && currentBet === null) return true;
+        if (gameState === 'counting' && currentBet === null && isBetPlaced) return true; // Waiting for round to start after betting
+        if (gameState === 'counting' && currentBet === null && !isBetPlaced) return true; // Cannot place new bet mid-round
         if (gameState === 'crashed') return true;
-        if (isBetPlaced && gameState === 'counting') return false; // This is the cashout case
-        if (!isBetPlaced && gameState === 'counting') return true; // Cannot place new bet mid-round
         return false;
     }
 
@@ -343,5 +337,3 @@ const CrashGame = () => {
 export default function AviatorPage() {
     return <CrashGame />;
 }
-
-    
