@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { RefreshCw, ArrowLeftRight, DollarSign, Plane } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { RefreshCw, ArrowLeftRight, DollarSign, Plane, User, Users } from 'lucide-react';
 import { useBalance } from '@/hooks/use-balance';
 
 interface BetState {
@@ -281,10 +282,23 @@ const CrashGame = () => {
             </div>
         );
     }
+    
+    const allBets = [
+        {user: 'Player***123', amount: '₹50.00', multiplier: '2.5x'},
+        {user: 'Pro***Gamer', amount: '₹100.00', multiplier: 'Cashed Out'},
+        {user: 'Lucky***77', amount: '₹20.00', multiplier: '1.8x'},
+        {user: 'High***Roller', amount: '₹500.00', multiplier: 'Waiting...'},
+    ];
+    
+    const myBets = [
+        {round: 'R-169...-f8wef', amount: '₹50.00', result: 'Win', winnings: '₹125.00'},
+        {round: 'R-169...-a9dfg', amount: '₹100.00', result: 'Loss', winnings: '₹0.00'},
+        {round: 'R-169...-s7hyt', amount: '₹20.00', result: 'Win', winnings: '₹36.00'},
+    ];
 
 
     return (
-         <div className="flex flex-col items-center justify-start min-h-screen bg-background p-4 pt-8">
+         <div className="flex flex-col items-center justify-start min-h-screen bg-background p-4 pt-8 pb-16">
             <Card className="w-full max-w-md bg-secondary/30 border-primary/20 mb-4">
                 <CardContent className="p-4">
                     <div className="flex justify-between items-center text-sm text-muted-foreground">
@@ -330,13 +344,56 @@ const CrashGame = () => {
                 </CardContent>
             </Card>
             
-            <Card className="w-full max-w-[600px] bg-secondary/30 border-primary/20">
+            <Card className="w-full max-w-[600px] bg-secondary/30 border-primary/20 mb-4">
                 <CardContent className="p-4 space-y-4">
                     <div className="space-y-4">
                         <BetPanel betState={bet1} setBetState={setBet1} betIndex={1} />
                         <BetPanel betState={bet2} setBetState={setBet2} betIndex={2} />
                     </div>
                 </CardContent>
+            </Card>
+
+            <Card className="w-full max-w-[600px] bg-secondary/30 border-primary/20">
+                <Tabs defaultValue="all-bets" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="all-bets"><Users className="mr-2 h-4 w-4"/>All Bets</TabsTrigger>
+                        <TabsTrigger value="my-bets"><User className="mr-2 h-4 w-4"/>My Bets</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="all-bets">
+                        <div className="p-2 space-y-2">
+                            <div className="grid grid-cols-3 text-center text-sm font-semibold py-2 bg-black/20 rounded-t-md">
+                                <span>User</span>
+                                <span>Amount</span>
+                                <span>Multiplier</span>
+                            </div>
+                            {allBets.map((bet, i) => (
+                                 <div key={i} className="grid grid-cols-3 text-center text-sm items-center py-2 border-b border-border/50">
+                                    <span>{bet.user}</span>
+                                    <span>{bet.amount}</span>
+                                    <span className={bet.multiplier.includes('Cashed') ? 'text-green-400' : 'text-muted-foreground'}>{bet.multiplier}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </TabsContent>
+                    <TabsContent value="my-bets">
+                         <div className="p-2 space-y-2">
+                            <div className="grid grid-cols-4 text-center text-sm font-semibold py-2 bg-black/20 rounded-t-md">
+                                <span>Round</span>
+                                <span>Amount</span>
+                                <span>Result</span>
+                                <span>Winnings</span>
+                            </div>
+                            {myBets.map((bet, i) => (
+                                 <div key={i} className="grid grid-cols-4 text-center text-xs items-center py-2 border-b border-border/50">
+                                    <span className="truncate">{bet.round}</span>
+                                    <span>{bet.amount}</span>
+                                    <span className={bet.result === 'Win' ? 'text-green-400 font-bold' : 'text-red-400'}>{bet.result}</span>
+                                    <span className="font-bold">{bet.winnings}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </TabsContent>
+                </Tabs>
             </Card>
 
         </div>
