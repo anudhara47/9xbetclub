@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -68,20 +68,18 @@ const getTimerDuration = (mode: string) => {
     }
 };
 
-const getRemainingSeconds = (mode: string) => {
+const getRemainingSeconds = () => {
+    const now = new Date();
+    const seconds = now.getSeconds();
+    return 30 - (seconds % 30);
+};
+
+const getRemainingSecondsForMode = (mode: string) => {
     const now = new Date();
     const duration = getTimerDuration(mode);
-    
-    if (duration >= 60) { // For 1, 3, 5 minutes
-        const minutes = now.getMinutes();
-        const seconds = now.getSeconds();
-        const durationInMinutes = duration / 60;
-        const remainingMinutes = durationInMinutes - (minutes % durationInMinutes);
-        return (remainingMinutes * 60) - seconds;
-    } else { // For 30 seconds
-        const seconds = now.getSeconds();
-        return seconds < 30 ? 30 - seconds : 60 - seconds;
-    }
+    const totalSecondsInDay = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    const elapsedSecondsInCycle = totalSecondsInDay % duration;
+    return duration - elapsedSecondsInCycle;
 }
 
 
@@ -102,6 +100,7 @@ export default function WinGoPage() {
     const [isBettingLocked, setIsBettingLocked] = useState(false);
     const [currentTime, setCurrentTime] = useState("");
     const [period, setPeriod] = useState("");
+    const [finalCountdown, setFinalCountdown] = useState(0);
     
     const generatePeriodNumber = (mode: string) => {
         const now = new Date();
@@ -169,7 +168,7 @@ export default function WinGoPage() {
     };
     
     const handleSelectBet = (type: BetType, value: BetValue) => {
-        if (isAwaitingResult || isBettingLocked) {
+        if (isBettingLocked) {
             toast({ variant: 'destructive', title: "Betting is locked", description: "Please wait for the current round to end."});
             return;
         }
@@ -177,7 +176,7 @@ export default function WinGoPage() {
     }
     
     const handlePlaceBet = () => {
-        if (isAwaitingResult || isBettingLocked) {
+        if (isBettingLocked) {
             toast({ variant: 'destructive', title: "Betting is locked", description: "Please wait for the current round to end."});
             return;
         }
@@ -215,18 +214,20 @@ export default function WinGoPage() {
     };
 
     const handleTimerTick = (seconds: number) => {
-        if (seconds <= 3) {
-            if (!isBettingLocked) {
-                setIsBettingLocked(true);
-            }
-        } else if (isBettingLocked) {
-            setIsBettingLocked(false);
+        if (seconds <= 6) {
+            if (!isBettingLocked) setIsBettingLocked(true);
+            setFinalCountdown(seconds);
+        } else {
+            if (isBettingLocked) setIsBettingLocked(false);
+            if (finalCountdown > 0) setFinalCountdown(0);
         }
     };
 
     const handleTimerEnd = () => {
         setIsAwaitingResult(true);
         setIsBettingLocked(true);
+        setFinalCountdown(0);
+
         const winningNumber = Math.floor(Math.random() * 10);
         const currentPeriod = period;
 
@@ -337,9 +338,6 @@ export default function WinGoPage() {
     
     const currentBetHistory = betHistories[selectedGameMode] || [];
     const currentGameHistory = gameHistories[selectedGameMode] || [];
-
-    const isBettingDisabled = isAwaitingResult || isBettingLocked;
-
 
     return (
         <div className="bg-gradient-to-b from-destructive/10 via-background to-background text-foreground min-h-screen font-body">
@@ -459,7 +457,7 @@ export default function WinGoPage() {
                              <p className="text-sm">Time remaining</p>
                              <CountdownTimer 
                                 key={timerKey}
-                                initialSeconds={getRemainingSeconds(selectedGameMode)}
+                                initialSeconds={getRemainingSecondsForMode(selectedGameMode)}
                                 onTick={handleTimerTick}
                                 onEnd={handleTimerEnd}
                                 isAwaitingResult={isAwaitingResult}
@@ -469,24 +467,24 @@ export default function WinGoPage() {
                     </CardContent>
                 </Card>
 
-                <div className={`grid grid-cols-3 gap-3 ${isBettingDisabled ? 'opacity-50 pointer-events-none' : ''}`}>
+                <div className={`grid grid-cols-3 gap-3 ${isBettingLocked ? 'opacity-50 pointer-events-none' : ''}`}>
                     <Button onClick={() => handleSelectBet('color', 'Green')} className={`h-12 text-lg font-bold bg-green-500 hover:bg-green-600 text-white shadow-lg ${isBetSelected('color', 'Green') ? 'ring-2 ring-offset-2 ring-yellow-400' : ''}`}>Green</Button>
                     <Button onClick={() => handleSelectBet('color', 'Violet')} className={`h-12 text-lg font-bold bg-violet-500 hover:bg-violet-600 text-white shadow-lg ${isBetSelected('color', 'Violet') ? 'ring-2 ring-offset-2 ring-yellow-400' : ''}`}>Violet</Button>
                     <Button onClick={() => handleSelectBet('color', 'Red')} className={`h-12 text-lg font-bold bg-red-500 hover:bg-red-600 text-white shadow-lg ${isBetSelected('color', 'Red') ? 'ring-2 ring-offset-2 ring-yellow-400' : ''}`}>Red</Button>
                 </div>
                 
-                 <div className={`grid grid-cols-5 gap-3 ${isBettingDisabled ? 'opacity-50 pointer-events-none' : ''}`}>
+                 <div className={`grid grid-cols-5 gap-3 ${isBettingLocked ? 'opacity-50 pointer-events-none' : ''}`}>
                     {[...Array(10).keys()].map(num => (
                         <NumberBall key={num} number={num} onClick={() => handleSelectBet('number', num)} isSelected={isBetSelected('number', num)} />
                     ))}
                 </div>
                 
-                <div className={`grid grid-cols-2 gap-3 ${isBettingDisabled ? 'opacity-50 pointer-events-none' : ''}`}>
+                <div className={`grid grid-cols-2 gap-3 ${isBettingLocked ? 'opacity-50 pointer-events-none' : ''}`}>
                     <Button onClick={() => handleSelectBet('size', 'Big')} className={`h-12 text-lg font-bold bg-orange-500 hover:bg-orange-600 rounded-full shadow-lg text-white ${isBetSelected('size', 'Big') ? 'ring-2 ring-offset-2 ring-yellow-400' : ''}`}>Big</Button>
                     <Button onClick={() => handleSelectBet('size', 'Small')} className={`h-12 text-lg font-bold bg-blue-500 hover:bg-blue-600 rounded-full shadow-lg text-white ${isBetSelected('size', 'Small') ? 'ring-2 ring-offset-2 ring-yellow-400' : ''}`}>Small</Button>
                 </div>
                 
-                <Card className={`bg-card/80 ${isBettingDisabled ? 'opacity-50 pointer-events-none' : ''}`}>
+                <Card className={`bg-card/80 ${isBettingLocked ? 'opacity-50 pointer-events-none' : ''}`}>
                     <CardContent className="p-4 space-y-4">
                         <div className="grid grid-cols-3 gap-2">
                             {quickBetAmounts.map(amount => (
@@ -596,6 +594,31 @@ export default function WinGoPage() {
                 </Tabs>
 
                  <div className="h-20"></div>
+
+                {finalCountdown > 0 && (
+                    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center">
+                        <div className="flex flex-col items-center justify-center text-white">
+                           <div className="relative w-40 h-40">
+                               <svg className="w-full h-full" viewBox="0 0 100 100">
+                                   <circle className="text-destructive/30" strokeWidth="8" stroke="currentColor" fill="transparent" r="45" cx="50" cy="50"/>
+                                   <circle 
+                                      className="text-destructive -rotate-90 origin-center"
+                                      strokeWidth="8"
+                                      strokeDasharray={`${2 * Math.PI * 45}`}
+                                      strokeDashoffset={`${2 * Math.PI * 45 * (1 - (finalCountdown / 6))}`}
+                                      strokeLinecap="round"
+                                      stroke="currentColor" 
+                                      fill="transparent" r="45" cx="50" cy="50"
+                                      style={{ transition: 'stroke-dashoffset 1s linear' }}
+                                   />
+                               </svg>
+                               <span className="absolute inset-0 flex items-center justify-center text-6xl font-bold">{finalCountdown}</span>
+                           </div>
+                           <p className="mt-4 text-xl font-semibold tracking-wider">Betting Locked</p>
+                        </div>
+                    </div>
+                )}
             </main>
         </div>
     );
+}

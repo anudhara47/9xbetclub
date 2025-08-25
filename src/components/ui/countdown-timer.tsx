@@ -27,18 +27,18 @@ export const CountdownTimer = ({ initialSeconds, onTick, onEnd, isAwaitingResult
       });
     }, 1000);
   };
+  
+  useEffect(() => {
+    onTick(secondsLeft);
+  }, [secondsLeft, onTick]);
 
   useEffect(() => {
-      onTick(secondsLeft);
-  }, [secondsLeft, onTick]);
-  
-  useEffect(() => {
     if (secondsLeft === 0) {
-        if (intervalRef.current) clearInterval(intervalRef.current);
-        onEnd();
+      if (intervalRef.current) clearInterval(intervalRef.current);
+      onEnd();
     }
   }, [secondsLeft, onEnd]);
-  
+
   useEffect(() => {
     return () => {
       if (intervalRef.current) {
