@@ -112,10 +112,17 @@ export default function AviatorPage() {
     const startRound = () => {
         setGameState('flying');
         setMultiplier(1.00);
+        if (planeRef.current) {
+            planeRef.current.style.bottom = '0%';
+            planeRef.current.style.opacity = '1';
+        }
     };
 
     const endRound = (finalMultiplier: number) => {
         setGameState('cashedOut');
+        if (planeRef.current) {
+            planeRef.current.style.opacity = '0';
+        }
         setHistory(prev => [{ id: new Date().getTime().toString(), multiplier: finalMultiplier }, ...prev.slice(0, 14)]);
         
         const processBet = (bet: Bet, setBet: React.Dispatch<React.SetStateAction<Bet>>) => {
@@ -144,24 +151,27 @@ export default function AviatorPage() {
         const crashMultiplier = 2 + Math.random() * 8; // Random crash between 2x and 10x for demo
 
         setMultiplier(prev => {
+            // Simulate a logarithmic increase for the multiplier
             const newMultiplier = prev + 0.01 * (Math.pow(1.05, prev));
-            if (newMultiplier > crashMultiplier) {
+            
+            if (newMultiplier >= 1000 || newMultiplier > crashMultiplier) {
                 endRound(newMultiplier);
                 return newMultiplier;
             }
 
             // Update plane position
             if(planeRef.current) {
-                const progress = Math.min((newMultiplier - 1) / (crashMultiplier - 1), 1);
-                planeRef.current.style.left = `${progress * 80}%`;
-                planeRef.current.style.bottom = `${progress * 60}%`;
+                 // The plane moves from 0% (bottom) to 90% (top) of the container height.
+                 // The progress is mapped logarithmically to the multiplier up to 1000x.
+                 const progress = Math.log(newMultiplier) / Math.log(1000); // Normalize based on 1000x
+                 planeRef.current.style.bottom = `${Math.min(progress * 100, 90)}%`;
             }
             
             return newMultiplier;
         });
 
         animationFrameRef.current = requestAnimationFrame(gameLoop);
-    }, [gameState]);
+    }, [gameState, endRound]);
 
     useEffect(() => {
         if (gameState === 'flying') {
@@ -210,12 +220,12 @@ export default function AviatorPage() {
 
     const renderGameState = () => {
         if (gameState === 'flying') {
-            return <div className="text-5xl font-bold text-white animate-pulse">{multiplier.toFixed(2)}x</div>;
+            return <div className="text-5xl font-bold text-white drop-shadow-lg animate-pulse">{multiplier.toFixed(2)}x</div>;
         }
         if (gameState === 'cashedOut') {
-            return <div className="text-5xl font-bold text-red-500">FLEW AWAY! @ {multiplier.toFixed(2)}x</div>;
+            return <div className="text-5xl font-bold text-red-500 drop-shadow-lg">FLEW AWAY! @ {multiplier.toFixed(2)}x</div>;
         }
-        return <div className="text-2xl font-semibold text-white/80">Waiting for next round...</div>;
+        return <div className="text-2xl font-semibold text-white/80 drop-shadow-lg">Waiting for next round...</div>;
     };
 
 
@@ -243,9 +253,17 @@ export default function AviatorPage() {
                    ))}
                 </div>
 
-                <Card className="flex-grow bg-black/40 border-purple-500/20 flex items-center justify-center relative overflow-hidden">
-                    <div ref={planeRef} className="absolute transition-all duration-200 ease-linear" style={{bottom: '0%', left: '-10%'}}>
-                        <Plane className={`h-12 w-12 text-red-500 -rotate-45 ${gameState === 'flying' && 'animate-bounce'}`} />
+                 <Card className="flex-grow w-full max-w-full mx-auto bg-black/40 border-purple-500/20 flex items-center justify-center relative overflow-hidden aspect-[4/6] md:aspect-video">
+                     <Image
+                        src="https://placehold.co/400x600.png"
+                        alt="Game background"
+                        layout="fill"
+                        objectFit="cover"
+                        className="opacity-20"
+                        data-ai-hint="night sky stars"
+                    />
+                    <div ref={planeRef} className="absolute transition-all duration-200 ease-linear" style={{left: '50%', transform: 'translateX(-50%)', bottom: '0%', opacity: 0}}>
+                        <Plane className={`h-12 w-12 text-red-500 -rotate-90 drop-shadow-lg ${gameState === 'flying' && 'animate-bounce'}`} />
                     </div>
                     <div className="z-10 text-center">
                         {renderGameState()}
