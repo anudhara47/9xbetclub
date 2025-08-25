@@ -68,6 +68,23 @@ const getTimerDuration = (mode: string) => {
     }
 };
 
+const getRemainingSeconds = (mode: string) => {
+    const now = new Date();
+    const duration = getTimerDuration(mode);
+    
+    if (duration >= 60) { // For 1, 3, 5 minutes
+        const minutes = now.getMinutes();
+        const seconds = now.getSeconds();
+        const durationInMinutes = duration / 60;
+        const remainingMinutes = durationInMinutes - (minutes % durationInMinutes);
+        return (remainingMinutes * 60) - seconds;
+    } else { // For 30 seconds
+        const seconds = now.getSeconds();
+        return seconds < 30 ? 30 - seconds : 60 - seconds;
+    }
+}
+
+
 export default function WinGoPage() {
     const router = useRouter();
     const { toast } = useToast();
@@ -170,23 +187,23 @@ export default function WinGoPage() {
             return;
         }
 
+        if (!betAmount || betAmount <= 0) {
+            toast({ variant: "destructive", title: "Invalid Amount", description: "Bet amount must be greater than 0." });
+           return;
+       }
+
         if ((balance ?? 0) < betAmount) {
             toast({ variant: "destructive", title: "Insufficient Balance", description: "You do not have enough funds to place this bet." });
             return;
         }
-        
-        if (betAmount <= 0) {
-             toast({ variant: "destructive", title: "Invalid Amount", description: "Bet amount must be greater than 0." });
-            return;
-        }
 
         const currentPeriod = generatePeriodNumber(selectedGameMode);
-        const newBet: Bet = { type: selectedBet.type, value: selectedBet.value, amount: betAmount };
+        const newBet: Bet = { type: selectedBet.type, value: selectedBet.value, amount: Number(betAmount) };
         const newBetHistoryItem: BetHistory = { ...newBet, period: currentPeriod, status: 'Pending', winnings: 0 };
         
         setPlacedBets(prev => ({...prev, [selectedGameMode]: [...(prev[selectedGameMode] || []), newBet]}));
         setBetHistories(prev => ({...prev, [selectedGameMode]: [newBetHistoryItem, ...(prev[selectedGameMode] || [])]}));
-        updateBalance(prev => prev - betAmount);
+        updateBalance(prev => prev - Number(betAmount));
         
         toast({
           title: "Bet Placed Successfully",
@@ -201,7 +218,6 @@ export default function WinGoPage() {
         if (seconds <= 3) {
             if (!isBettingLocked) {
                 setIsBettingLocked(true);
-                toast({ variant: "destructive", title: "Betting Locked", description: "Betting for this round is now closed." });
             }
         } else if (isBettingLocked) {
             setIsBettingLocked(false);
@@ -260,7 +276,6 @@ export default function WinGoPage() {
             setBetHistories(prev => ({...prev, [selectedGameMode]: updatedBetHistory}));
             setPlacedBets(prev => ({...prev, [selectedGameMode]: []}));
             
-            // Generate new period and reset states for next round
             setPeriod(generatePeriodNumber(selectedGameMode));
             setIsAwaitingResult(false);
             setIsBettingLocked(false);
@@ -444,7 +459,7 @@ export default function WinGoPage() {
                              <p className="text-sm">Time remaining</p>
                              <CountdownTimer 
                                 key={timerKey}
-                                initialSeconds={getTimerDuration(selectedGameMode)} 
+                                initialSeconds={getRemainingSeconds(selectedGameMode)}
                                 onTick={handleTimerTick}
                                 onEnd={handleTimerEnd}
                                 isAwaitingResult={isAwaitingResult}
@@ -500,7 +515,7 @@ export default function WinGoPage() {
                                         key={m.value}
                                         variant="outline"
                                         className="bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/20"
-                                        onClick={() => setBetAmount(prev => (prev || 0) * m.value)}
+                                        onClick={() => setBetAmount(prev => (Number(prev) || 0) * m.value)}
                                     >
                                         {m.label}
                                     </Button>
@@ -509,7 +524,7 @@ export default function WinGoPage() {
                         </div>
                         
                         <Button onClick={handlePlaceBet} className="w-full h-14 text-lg font-bold bg-destructive/80">
-                            Place Bet (₹{betAmount || 0})
+                            Place Bet (₹{Number(betAmount) || 0})
                         </Button>
                     </CardContent>
                 </Card>

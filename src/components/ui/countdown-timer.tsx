@@ -40,7 +40,6 @@ export const CountdownTimer = ({ initialSeconds, onTick, onEnd, isAwaitingResult
   }, [secondsLeft, onEnd]);
   
   useEffect(() => {
-    // Clean up interval on component unmount
     return () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
@@ -56,8 +55,6 @@ export const CountdownTimer = ({ initialSeconds, onTick, onEnd, isAwaitingResult
     if (!isAwaitingResult) {
       startTimer();
     }
-  // Re-run the effect when the key (initialSeconds) or awaiting state changes.
-  // Using initialSeconds as a key like this ensures the timer resets properly on game mode change.
   }, [initialSeconds, isAwaitingResult]);
 
 
