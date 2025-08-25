@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { ChevronLeft, ArrowRight, Upload, Copy, Wallet, CreditCard, Landmark } from 'lucide-react';
+import { useBalance } from '@/hooks/use-balance';
 
 const paymentMethods = [
   { name: 'PhonePe', icon: <Wallet className="h-8 w-8" />, gradient: 'from-purple-500 to-indigo-600' },
@@ -37,6 +38,7 @@ const PaymentMethodCard = ({ name, icon, gradient, onClick }: { name: string, ic
 export default function DepositPage() {
     const router = useRouter();
     const { toast } = useToast();
+    const { updateBalance } = useBalance();
     const [step, setStep] = useState(1);
     const [selectedMethod, setSelectedMethod] = useState<string | null>(null);
     const [amount, setAmount] = useState<number | string>('');
@@ -81,6 +83,8 @@ export default function DepositPage() {
             return;
         }
         
+        updateBalance(prev => prev + Number(amount));
+
         toast({
             title: "Request Submitted",
             description: "Your deposit request has been sent for approval. Your balance will be updated shortly.",

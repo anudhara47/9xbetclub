@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeftRight, ChevronLeft, ChevronRight, Crown, Download, Flame, Gamepad2, Gift, Home, Clapperboard, Fish, DollarSign, User, Award, RefreshCw, Star, Trophy, BarChart2, MessageCircle, Dot, Plane, Rocket, Dices, Coins, Puzzle, Ticket } from 'lucide-react';
+import { useBalance } from '@/hooks/use-balance';
 
 const GameCard = ({ icon, title, subtext, onClick }: { icon: React.ReactNode, title: string, subtext: string, onClick?: () => void }) => (
     <Card className="overflow-hidden border-2 border-primary/20 bg-card/80" onClick={onClick}>
@@ -116,15 +117,13 @@ export default function Dashboard() {
     const router = useRouter();
     const [winnings, setWinnings] = useState<Winning[]>(allWinnings.slice(0, 10));
     const [leaderboard, setLeaderboard] = useState<LeaderboardUser[]>(initialLeaderboard);
-    const [balance, setBalance] = useState(267.97);
+    const { balance, isLoaded } = useBalance();
     const [isRefreshing, setIsRefreshing] = useState(false);
 
     const handleRefreshBalance = () => {
         if (isRefreshing) return;
         setIsRefreshing(true);
         setTimeout(() => {
-            const newBalance = Math.random() * 100 + 200;
-            setBalance(newBalance);
             setIsRefreshing(false);
         }, 1500);
     };
@@ -175,7 +174,7 @@ export default function Dashboard() {
                             />
                         </div>
                         <div className="text-2xl font-bold text-foreground mt-1">
-                            ₹{balance.toFixed(2)}
+                            {isLoaded ? `₹${(balance ?? 0).toFixed(2)}` : 'Loading...'}
                         </div>
                         <div className="grid grid-cols-2 gap-3 mt-4">
                             <Button className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white shadow-lg" onClick={() => router.push('/withdraw')}>
@@ -345,15 +344,3 @@ export default function Dashboard() {
         </div>
     );
 }
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    

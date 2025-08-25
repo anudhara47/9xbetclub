@@ -46,6 +46,7 @@ import {
     Info,
     LogOut
 } from 'lucide-react';
+import { useBalance } from '@/hooks/use-balance';
 
 const IconCard = ({ icon, text, onClick }: { icon: React.ReactNode, text: string, onClick?: () => void }) => (
     <div className="flex flex-col items-center gap-2" onClick={onClick}>
@@ -164,6 +165,7 @@ export default function AccountPage() {
     const [avatarUrl, setAvatarUrl] = useState("https://placehold.co/80x80.png");
     const [currentTime, setCurrentTime] = useState("");
     const [selectedLanguage, setSelectedLanguage] = useState<'en' | 'hi'>("en");
+    const { balance, isLoaded } = useBalance();
 
     const t = translations[selectedLanguage];
 
@@ -272,7 +274,7 @@ export default function AccountPage() {
                             <div>
                                 <p className="text-sm opacity-90">{t.totalBalance}</p>
                                 <p className="text-2xl font-bold flex items-center gap-2">
-                                    ₹267.97
+                                    {isLoaded ? `₹${(balance ?? 0).toFixed(2)}` : 'Loading...'}
                                     <RefreshCw className="h-4 w-4 cursor-pointer" />
                                 </p>
                             </div>

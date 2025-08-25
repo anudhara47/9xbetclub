@@ -15,6 +15,7 @@ import {
     ChevronLeft,
     MessageCircle
 } from 'lucide-react';
+import { useBalance } from '@/hooks/use-balance';
 
 const ActionIcon = ({ icon, text, onClick }: { icon: React.ReactNode, text: string, onClick?: () => void }) => (
     <div className="flex flex-col items-center gap-2" onClick={onClick}>
@@ -27,6 +28,7 @@ const ActionIcon = ({ icon, text, onClick }: { icon: React.ReactNode, text: stri
 
 export default function WalletPage() {
     const router = useRouter();
+    const { balance, isLoaded } = useBalance();
 
     return (
         <div className="bg-gray-50 dark:bg-background text-foreground min-h-screen font-body pb-24">
@@ -43,7 +45,7 @@ export default function WalletPage() {
                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v4"/><path d="M4 12v8h16v-8"/><path d="M12 12v8"/></svg>
                 </div>
                 <p className="text-sm opacity-90">Total balance</p>
-                <p className="text-4xl font-bold">₹267.97</p>
+                <p className="text-4xl font-bold">{isLoaded ? `₹${(balance ?? 0).toFixed(2)}` : 'Loading...'}</p>
                  <div className="grid grid-cols-2 gap-4 mt-4 text-sm">
                     <div>
                         <p className="font-bold">31582</p>
@@ -66,7 +68,7 @@ export default function WalletPage() {
                                     100%
                                 </div>
                             </div>
-                            <p className="mt-2 font-bold">₹267.97</p>
+                            <p className="mt-2 font-bold">{isLoaded ? `₹${(balance ?? 0).toFixed(2)}` : '...'}</p>
                             <p className="text-xs text-muted-foreground">Main wallet</p>
                         </div>
                          <div className="flex flex-col items-center text-center">
@@ -102,7 +104,7 @@ export default function WalletPage() {
                     </Card>
                      <Card className="shadow-sm bg-destructive text-white">
                         <CardContent className="p-4 text-center">
-                            <p className="font-bold">267.97</p>
+                            <p className="font-bold">{isLoaded ? (balance ?? 0).toFixed(2) : '...'}</p>
                             <p className="text-sm">Lottery</p>
                         </CardContent>
                     </Card>
@@ -142,5 +144,3 @@ export default function WalletPage() {
         </div>
     );
 }
-
-    

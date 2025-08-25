@@ -13,6 +13,7 @@ import { CountdownTimer } from '@/components/ui/countdown-timer';
 import { NumberBall } from '@/components/ui/number-ball';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { useBalance } from '@/hooks/use-balance';
 
 const gameModes = [
     { id: '30s', name: 'WinGo 30sec' },
@@ -70,7 +71,7 @@ const getTimerDuration = (mode: string) => {
 export default function WinGoPage() {
     const router = useRouter();
     const { toast } = useToast();
-    const [balance, setBalance] = useState(268.06);
+    const { balance, updateBalance, isLoaded } = useBalance();
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [selectedGameMode, setSelectedGameMode] = useState('30s');
     
@@ -155,8 +156,6 @@ export default function WinGoPage() {
         if (isRefreshing) return;
         setIsRefreshing(true);
         setTimeout(() => {
-            const newBalance = Math.random() * 100 + 200;
-            setBalance(newBalance);
             setIsRefreshing(false);
         }, 1500);
     };
@@ -180,7 +179,7 @@ export default function WinGoPage() {
             return;
         }
 
-        if (balance < betAmount) {
+        if ((balance ?? 0) < betAmount) {
             toast({ variant: "destructive", title: "Insufficient Balance", description: "You do not have enough funds to place this bet." });
             return;
         }
@@ -191,7 +190,7 @@ export default function WinGoPage() {
         
         setPlacedBets(prev => ({...prev, [selectedGameMode]: [...(prev[selectedGameMode] || []), newBet]}));
         setBetHistories(prev => ({...prev, [selectedGameMode]: [newBetHistoryItem, ...(prev[selectedGameMode] || [])]}));
-        setBalance(prev => prev - betAmount);
+        updateBalance(prev => prev - betAmount);
         
         toast({
           title: "Bet Placed Successfully",
@@ -242,7 +241,7 @@ export default function WinGoPage() {
             });
 
             if (totalWinnings > 0) {
-                setBalance(prev => prev + totalWinnings);
+                updateBalance(prev => prev + totalWinnings);
                 toast({
                     title: "Congratulations!",
                     description: `You won ₹${totalWinnings.toFixed(2)}!`,
@@ -346,7 +345,7 @@ export default function WinGoPage() {
                 <span className="text-sm text-yellow-500">Wallet balance</span>
                 <div className="text-2xl font-bold text-yellow-500 mt-1 flex items-center gap-2">
                     <Wallet className="h-5 w-5" />
-                    <span>₹{balance.toFixed(2)}</span>
+                    <span>{isLoaded ? `₹${(balance ?? 0).toFixed(2)}` : 'Loading...'}</span>
                     <RefreshCw 
                         className={`h-4 w-4 cursor-pointer ${isRefreshing ? 'animate-spin' : ''}`}
                         onClick={handleRefreshBalance}

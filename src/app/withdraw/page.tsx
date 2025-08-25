@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { ChevronLeft, Banknote, Lock, Landmark, Pencil } from 'lucide-react';
+import { useBalance } from '@/hooks/use-balance';
 
 const bankOptions = [
   "State Bank of India",
@@ -44,6 +45,7 @@ type BankDetails = {
 export default function WithdrawPage() {
     const router = useRouter();
     const { toast } = useToast();
+    const { balance, updateBalance } = useBalance();
     const [savedBankDetails, setSavedBankDetails] = useState<BankDetails | null>(null);
 
     const [bankName, setBankName] = useState('');
@@ -93,7 +95,9 @@ export default function WithdrawPage() {
             return;
         }
 
-        if (Number(amount) <= 0) {
+        const withdrawalAmount = Number(amount);
+
+        if (withdrawalAmount <= 0) {
             toast({
                 variant: "destructive",
                 title: "Invalid Amount",
@@ -101,6 +105,17 @@ export default function WithdrawPage() {
             });
             return;
         }
+        
+        if (withdrawalAmount > (balance ?? 0)) {
+            toast({
+                variant: "destructive",
+                title: "Insufficient Balance",
+                description: "You cannot withdraw more than your available balance.",
+            });
+            return;
+        }
+        
+        updateBalance(prev => prev - withdrawalAmount);
 
         toast({
             title: "Withdrawal Request Submitted",

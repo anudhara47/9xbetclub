@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { RefreshCw, ArrowLeftRight, DollarSign, Plane } from 'lucide-react';
+import { useBalance } from '@/hooks/use-balance';
 
 const CrashGame = () => {
     const router = useRouter();
@@ -15,7 +16,7 @@ const CrashGame = () => {
     const [crashPoint, setCrashPoint] = useState(1.00);
     const [waitTimer, setWaitTimer] = useState(10);
     const [roundId, setRoundId] = useState('');
-    const [balance, setBalance] = useState(267.97);
+    const { balance, updateBalance, isLoaded } = useBalance();
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [history, setHistory] = useState<{ id: string, multiplier: number, timestamp: number }[]>([]);
 
@@ -29,8 +30,7 @@ const CrashGame = () => {
         if (isRefreshing) return;
         setIsRefreshing(true);
         setTimeout(() => {
-            const newBalance = Math.random() * 100 + 200;
-            setBalance(newBalance);
+            // This is just for visual effect now, real balance is managed by the hook
             setIsRefreshing(false);
         }, 1500);
     };
@@ -46,7 +46,7 @@ const CrashGame = () => {
         setMultiplier(1.00);
         const newCrashPoint = parseFloat((1 + Math.random() * 99).toFixed(2));
         setCrashPoint(newCrashPoint);
-        if (isBetPlaced) { // if a bet was placed for the next round
+        if (isBetPlaced) { 
             setCurrentBet(betAmount);
         } else {
             setCurrentBet(null);
@@ -57,12 +57,12 @@ const CrashGame = () => {
         if (gameState !== 'waiting' && gameState !== 'crashed') {
             return;
         }
-        if (betAmount > balance) {
+        if (betAmount > (balance ?? 0)) {
             return;
         }
         
         if (!isBetPlaced) {
-            setBalance(prev => prev - betAmount);
+            updateBalance(prev => prev - betAmount);
         }
 
         setIsBetPlaced(true);
@@ -72,26 +72,27 @@ const CrashGame = () => {
         if ((gameState !== 'waiting' && gameState !== 'crashed') || !isBetPlaced) {
             return;
         }
-        setBalance(prev => prev + betAmount);
+        updateBalance(prev => prev + betAmount);
         setIsBetPlaced(false);
     };
 
     const handleCashOut = () => {
         if(gameState === 'counting' && currentBet !== null) {
             const winnings = currentBet * multiplier;
-            setBalance(prev => prev + winnings);
+            updateBalance(prev => prev + winnings);
             setCurrentBet(null);
             setIsBetPlaced(false);
         }
     };
     
     const adjustBetAmount = (operation: 'half' | 'double' | 'max') => {
+        const currentBalance = balance ?? 0;
         if (operation === 'half') {
             setBetAmount(prev => parseFloat(Math.max(1, prev / 2).toFixed(2)));
         } else if (operation === 'double') {
-            setBetAmount(prev => parseFloat(Math.min(balance, prev * 2).toFixed(2)));
+            setBetAmount(prev => parseFloat(Math.min(currentBalance, prev * 2).toFixed(2)));
         } else if (operation === 'max') {
-            setBetAmount(balance);
+            setBetAmount(currentBalance);
         }
     }
 
@@ -234,7 +235,6 @@ const CrashGame = () => {
     }
 
     const isBetButtonDisabled = () => {
-        if (gameState === 'counting' && currentBet === null) return true;
         if (gameState === 'counting' && currentBet === null && isBetPlaced) return true; // Waiting for round to start after betting
         return false;
     }
@@ -252,7 +252,7 @@ const CrashGame = () => {
                         />
                     </div>
                     <div className="text-2xl font-bold text-foreground mt-1 text-center">
-                        ₹{balance.toFixed(2)}
+                        {isLoaded ? `₹${(balance ?? 0).toFixed(2)}` : 'Loading...'}
                     </div>
                     <div className="grid grid-cols-2 gap-3 mt-4">
                         <Button className="bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg" onClick={() => router.push('/deposit')}>
@@ -353,5 +353,3 @@ const CrashGame = () => {
 export default function AviatorPage() {
     return <CrashGame />;
 }
-
-    
