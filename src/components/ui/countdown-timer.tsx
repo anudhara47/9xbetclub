@@ -19,9 +19,6 @@ export const CountdownTimer = ({ initialSeconds, onEnd, onTick, isAwaitingResult
     intervalRef.current = setInterval(() => {
       setSecondsLeft((prevSeconds) => {
         const newSeconds = prevSeconds - 1;
-        if (onTick) {
-          onTick(newSeconds);
-        }
         if (newSeconds <= 0) {
             if (intervalRef.current) clearInterval(intervalRef.current);
             onEnd();
@@ -31,6 +28,12 @@ export const CountdownTimer = ({ initialSeconds, onEnd, onTick, isAwaitingResult
       });
     }, 1000);
   };
+
+  useEffect(() => {
+    if (onTick) {
+      onTick(secondsLeft);
+    }
+  }, [secondsLeft, onTick]);
   
   useEffect(() => {
     // Clean up interval on component unmount
