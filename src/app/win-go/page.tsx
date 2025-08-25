@@ -55,7 +55,6 @@ interface BetHistory extends Bet {
 
 type GameHistories = { [key: string]: GameResult[] };
 type BetHistories = { [key: string]: BetHistory[] };
-type PlacedBets = { [key: string]: Bet[] };
 
 const getTimerDuration = (mode: string) => {
     switch(mode) {
@@ -105,7 +104,7 @@ export default function WinGoPage() {
     const [currentTime, setCurrentTime] = useState("");
     const [period, setPeriod] = useState("");
     const [finalCountdown, setFinalCountdown] = useState(0);
-    const [resultPopup, setResultPopup] = useState<{ show: boolean, message: string, emoji: string }>({ show: false, message: '', emoji: '' });
+    const [resultPopup, setResultPopup] = useState<{ show: boolean, message: string, emoji: string, amount?: number }>({ show: false, message: '', emoji: '' });
     
     const initializeHistories = () => {
         const histories: GameHistories = {};
@@ -188,9 +187,8 @@ export default function WinGoPage() {
             return;
         }
 
-        const currentPeriod = generatePeriodNumber(selectedGameMode);
         const newBetHistoryItem: BetHistory = { 
-            period: currentPeriod, 
+            period: generatePeriodNumber(selectedGameMode), 
             type: selectedBet.type, 
             value: selectedBet.value, 
             amount: currentBetAmount, 
@@ -226,9 +224,10 @@ export default function WinGoPage() {
         setFinalCountdown(0);
         
         const finishedPeriod = period;
-        const winningNumber = Math.floor(Math.random() * 10);
-
+        
         setTimeout(() => {
+            const winningNumber = Math.floor(Math.random() * 10);
+            
             setGameHistories(prev => {
                 const newHistory = [{ period: finishedPeriod, winningNumber }, ...(prev[selectedGameMode] || [])];
                 return {...prev, [selectedGameMode]: newHistory.slice(0, 10)};
@@ -256,7 +255,7 @@ export default function WinGoPage() {
             if (hasPlacedBetsForPeriod) {
                 if (totalWinnings > 0) {
                     updateBalance(prev => prev + totalWinnings);
-                    setResultPopup({ show: true, message: 'You Win!', emoji: '🎉' });
+                    setResultPopup({ show: true, message: 'You Win!', emoji: '🎉', amount: totalWinnings });
                 } else {
                     setResultPopup({ show: true, message: 'You Lose', emoji: '😔' });
                 }
@@ -590,6 +589,11 @@ export default function WinGoPage() {
                         <div className="bg-background/80 backdrop-blur-sm p-8 rounded-2xl flex flex-col items-center gap-4 animate-in zoom-in-95">
                             <span className="text-6xl">{resultPopup.emoji}</span>
                             <p className="text-3xl font-bold text-foreground">{resultPopup.message}</p>
+                            {resultPopup.amount && (
+                                <p className="text-xl font-bold text-green-500">
+                                    + ₹{resultPopup.amount.toFixed(2)}
+                                </p>
+                            )}
                         </div>
                     </div>
                 )}
@@ -621,5 +625,3 @@ export default function WinGoPage() {
         </div>
     );
 }
-
-    
