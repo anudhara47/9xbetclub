@@ -6,35 +6,38 @@ import { Loader2 } from 'lucide-react';
 
 interface CountdownTimerProps {
   initialSeconds: number;
-  onTick: (secondsLeft: number) => void;
   onEnd: () => void;
   isAwaitingResult: boolean;
+  onTick: (secondsLeft: number) => void;
 }
 
-export const CountdownTimer = ({ initialSeconds, onTick, onEnd, isAwaitingResult }: CountdownTimerProps) => {
+export const CountdownTimer = ({ initialSeconds, onEnd, isAwaitingResult, onTick }: CountdownTimerProps) => {
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
+  const [hasMounted, setHasMounted] = useState(false);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+      setHasMounted(true);
+  }, []);
 
   const startTimer = () => {
     intervalRef.current = setInterval(() => {
       setSecondsLeft((prevSeconds) => {
-        const newSeconds = prevSeconds - 1;
-        if (newSeconds <= 0) {
-            if (intervalRef.current) clearInterval(intervalRef.current);
-            return 0;
+        if (prevSeconds <= 1) {
+          if (intervalRef.current) clearInterval(intervalRef.current);
+          return 0;
         }
-        return newSeconds;
+        return prevSeconds - 1;
       });
     }, 1000);
   };
   
   useEffect(() => {
-    onTick(secondsLeft);
+      onTick(secondsLeft);
   }, [secondsLeft, onTick]);
 
   useEffect(() => {
     if (secondsLeft === 0) {
-      if (intervalRef.current) clearInterval(intervalRef.current);
       onEnd();
     }
   }, [secondsLeft, onEnd]);
@@ -52,11 +55,20 @@ export const CountdownTimer = ({ initialSeconds, onTick, onEnd, isAwaitingResult
       clearInterval(intervalRef.current);
     }
     setSecondsLeft(initialSeconds);
-    if (!isAwaitingResult) {
+    if (!isAwaitingResult && hasMounted) {
       startTimer();
     }
-  }, [initialSeconds, isAwaitingResult]);
+  }, [initialSeconds, isAwaitingResult, hasMounted]);
 
+
+  if (!hasMounted) {
+    return (
+         <div className="flex items-center justify-center h-9 text-yellow-400">
+             <Loader2 className="h-6 w-6 animate-spin mr-2"/>
+             <span className="text-sm font-semibold">Loading...</span>
+          </div>
+    )
+  }
 
   if (isAwaitingResult) {
       return (
