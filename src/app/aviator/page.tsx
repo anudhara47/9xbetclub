@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
@@ -32,6 +31,23 @@ interface MyBetHistory {
 
 const generateRandomUsername = () => `Player***${Math.random().toString(36).substr(2, 3)}`;
 
+// Helper to shuffle an array
+const shuffleArray = (array: any[]) => {
+    const newArr = [...array];
+    for (let i = newArr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+    }
+    return newArr;
+};
+
+// Define the cycle outcomes
+const OUTCOMES = [
+    ...Array(10).fill('low'),   // 10 low multipliers
+    ...Array(3).fill('medium'), // 3 medium multipliers
+    ...Array(2).fill('high')    // 2 high multipliers
+];
+
 const CrashGame = () => {
     const router = useRouter();
     const [gameState, setGameState] = useState<'waiting' | 'counting' | 'crashed'>('waiting');
@@ -48,6 +64,9 @@ const CrashGame = () => {
 
     const [bet1, setBet1] = useState<BetState>({ betAmount: 10.00, isBetPlaced: false, currentBet: null });
     const [bet2, setBet2] = useState<BetState>({ betAmount: 10.00, isBetPlaced: false, currentBet: null });
+    
+    const [roundCycle, setRoundCycle] = useState<string[]>([]);
+    const [cycleIndex, setCycleIndex] = useState(0);
     
     const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -97,32 +116,40 @@ const CrashGame = () => {
         setWaitTimer(10);
         setMultiplier(1.00);
 
-        const bet1Amount = bet1.isBetPlaced ? bet1.betAmount : 0;
-        const bet2Amount = bet2.isBetPlaced ? bet2.betAmount : 0;
-        const totalBet = Math.max(bet1Amount, bet2Amount);
-        
-        let newCrashPoint;
-        const randomFactor = Math.random();
+        // Determine crash point based on the cycle
+        let currentCycle = roundCycle;
+        let currentCycleIndex = cycleIndex;
 
-        // 85% chance of crash between 1.0x and 3.0x
-        if (randomFactor < 0.85) { 
-            newCrashPoint = parseFloat((1 + Math.random() * 2).toFixed(2));
-        } 
-        // 10% chance of crash between 3.0x and 10.0x
-        else if (randomFactor < 0.95) {
-             newCrashPoint = parseFloat((3 + Math.random() * 7).toFixed(2));
+        if (currentCycleIndex >= currentCycle.length) {
+            currentCycle = shuffleArray(OUTCOMES);
+            setRoundCycle(currentCycle);
+            currentCycleIndex = 0;
+            setCycleIndex(0);
         }
-        // 5% chance of a high multiplier run > 10.0x
-        else {
-            newCrashPoint = parseFloat((10 + Math.random() * 40).toFixed(2));
+
+        const outcomeType = currentCycle[currentCycleIndex];
+        let newCrashPoint;
+
+        switch (outcomeType) {
+            case 'high':
+                newCrashPoint = 50.00;
+                break;
+            case 'medium':
+                newCrashPoint = parseFloat((2 + Math.random() * 8).toFixed(2)); // 2.00 to 10.00
+                break;
+            case 'low':
+            default:
+                newCrashPoint = parseFloat((1 + Math.random() * 0.99).toFixed(2)); // 1.00 to 1.99
+                break;
         }
-        
-        // Instant crash chance (20% of the time)
-        if (Math.random() < 0.20) {
+
+        // 15% chance of instant crash
+        if (Math.random() < 0.15) {
             newCrashPoint = 1.00;
         }
-
+        
         setCrashPoint(newCrashPoint);
+        setCycleIndex(currentCycleIndex + 1);
         
         generateDemoBets();
 
@@ -198,6 +225,7 @@ const CrashGame = () => {
                 setHistory(recentHistory);
             }
         }
+        setRoundCycle(shuffleArray(OUTCOMES));
         startNewRound();
     }, []);
     
@@ -272,7 +300,7 @@ const CrashGame = () => {
                 clearInterval(intervalRef.current);
             }
         };
-    }, [gameState, waitTimer, crashPoint, bet1.isBetPlaced, bet2.isBetPlaced, bet1.betAmount, bet2.betAmount, roundId, multiplier]);
+    }, [gameState, waitTimer, crashPoint, roundId, multiplier]);
 
     const renderContent = () => {
         const maxMultiplierForAnim = 15;
@@ -412,7 +440,7 @@ const CrashGame = () => {
                     <p className="text-sm text-muted-foreground mb-2 text-center">Recent Crashes</p>
                     <div className="flex items-center justify-center gap-2 overflow-x-auto p-2 bg-black/20 rounded-md">
                        {history.map((item, index) => (
-                           <span key={`${item.id}-${index}`} className={`px-2 py-1 rounded-md text-xs font-bold ${item.multiplier < 2 ? 'text-blue-400' : item.multiplier < 5 ? 'text-purple-400' : 'text-pink-400'}`}>
+                           <span key={`${item.id}-${index}`} className={`px-2 py-1 rounded-md text-xs font-bold ${item.multiplier < 2 ? 'text-blue-400' : item.multiplier < 10 ? 'text-purple-400' : 'text-pink-400'}`}>
                                {item.multiplier.toFixed(2)}x
                            </span>
                        ))}
@@ -482,11 +510,3 @@ const CrashGame = () => {
 export default function AviatorPage() {
     return <CrashGame />;
 }
-
-    
-
-    
-
-    
-
-    
