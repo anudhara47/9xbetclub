@@ -56,6 +56,17 @@ type GameHistories = { [key: string]: GameResult[] };
 type BetHistories = { [key: string]: BetHistory[] };
 type PlacedBets = { [key: string]: Bet[] };
 
+const getTimerDuration = (mode: string) => {
+    switch(mode) {
+        case '1m': return 60;
+        case '3m': return 180;
+        case '5m': return 300;
+        case '30s':
+        default:
+            return 30;
+    }
+};
+
 export default function WinGoPage() {
     const router = useRouter();
     const { toast } = useToast();
@@ -74,17 +85,6 @@ export default function WinGoPage() {
     const [currentTime, setCurrentTime] = useState("");
     const [period, setPeriod] = useState("");
     const [secondsLeft, setSecondsLeft] = useState(getTimerDuration(selectedGameMode));
-
-    const getTimerDuration = (mode: string) => {
-        switch(mode) {
-            case '1m': return 60;
-            case '3m': return 180;
-            case '5m': return 300;
-            case '30s':
-            default:
-                return 30;
-        }
-    };
     
     const generatePeriodNumber = (mode: string) => {
         const now = new Date();
