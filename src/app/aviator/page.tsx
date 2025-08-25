@@ -96,7 +96,32 @@ const CrashGame = () => {
         setGameState('waiting');
         setWaitTimer(10);
         setMultiplier(1.00);
-        const newCrashPoint = parseFloat((1 + Math.random() * 99).toFixed(2));
+
+        const bet1Amount = bet1.isBetPlaced ? bet1.betAmount : 0;
+        const bet2Amount = bet2.isBetPlaced ? bet2.betAmount : 0;
+        const totalBet = Math.max(bet1Amount, bet2Amount);
+        
+        let newCrashPoint;
+        if (totalBet > 50) {
+            // Higher bets, lower crash point
+             const lowMultipliers = [1.0, 1.1, 1.2, 1.3, 1.6, 1.9];
+             if (Math.random() < 0.75) { // 75% chance of a low crash
+                 newCrashPoint = lowMultipliers[Math.floor(Math.random() * lowMultipliers.length)];
+             } else { // 25% chance of a slightly higher crash
+                 newCrashPoint = parseFloat((2 + Math.random() * 3).toFixed(2)); // 2x to 5x
+             }
+        } else if (totalBet >= 10 && totalBet <= 50) {
+            // Medium bets, higher potential
+            if (Math.random() < 0.6) { // 60% chance of a good run
+                newCrashPoint = parseFloat((2 + Math.random() * 18).toFixed(2)); // 2x to 20x
+            } else { // 40% chance of a lower run
+                newCrashPoint = parseFloat((1 + Math.random() * 2).toFixed(2)); // 1x to 3x
+            }
+        } else {
+            // No bet or small bet, completely random
+            newCrashPoint = parseFloat((1 + Math.random() * 99).toFixed(2));
+        }
+
         setCrashPoint(newCrashPoint);
         
         generateDemoBets();
@@ -309,6 +334,7 @@ const CrashGame = () => {
         }
 
         const isBetButtonDisabled = () => {
+            if (gameState === 'crashed') return true;
             if (betState.isBetPlaced && gameState === 'counting' && betState.currentBet === null) return true;
             return false;
         }
@@ -456,6 +482,8 @@ const CrashGame = () => {
 export default function AviatorPage() {
     return <CrashGame />;
 }
+
+    
 
     
 
