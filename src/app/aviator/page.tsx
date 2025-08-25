@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { RefreshCw, ArrowLeftRight, DollarSign } from 'lucide-react';
+import { RefreshCw, ArrowLeftRight, DollarSign, Plane } from 'lucide-react';
 
 const CrashGame = () => {
     const router = useRouter();
@@ -159,6 +159,12 @@ const CrashGame = () => {
 
 
     const renderContent = () => {
+        // Plane vertical position: starts at 90% (bottom) and goes to 10% (top)
+        // Let's map multiplier from 1 to a higher value (e.g., 20) for full animation
+        const maxMultiplierForAnim = 15;
+        const normalizedMultiplier = Math.min(multiplier, maxMultiplierForAnim);
+        const planePosition = 90 - ((normalizedMultiplier - 1) / (maxMultiplierForAnim - 1)) * 80;
+
         switch(gameState) {
             case 'waiting':
                 return (
@@ -168,7 +174,19 @@ const CrashGame = () => {
                     </div>
                 );
             case 'counting':
-                 return <p className="text-7xl font-bold text-green-400">{multiplier.toFixed(2)}x</p>;
+                 return (
+                    <div className="relative w-full h-full overflow-hidden">
+                        <Plane 
+                            className="h-8 w-8 text-white absolute transition-all duration-100 ease-linear"
+                            style={{ 
+                                left: '50%', 
+                                top: `${planePosition}%`, 
+                                transform: 'translateX(-50%) translateY(-50%) rotate(-45deg)' 
+                            }} 
+                        />
+                        <p className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-7xl font-bold text-green-400">{multiplier.toFixed(2)}x</p>
+                    </div>
+                 );
             case 'crashed':
                 return (
                     <div className="text-center">
@@ -223,8 +241,8 @@ const CrashGame = () => {
                 </CardContent>
             </Card>
 
-            <Card className="w-full max-w-[600px] h-[200px] border-2 border-white bg-black mb-4">
-                <CardContent className="h-full flex flex-col items-center justify-center relative">
+            <Card className="w-full max-w-[600px] h-[300px] border-2 border-white bg-black mb-4">
+                <CardContent className="h-full flex flex-col items-center justify-center relative p-0">
                     {renderContent()}
                     <div className="absolute bottom-2 left-2 text-xs text-gray-500 font-mono">
                         Round ID: {roundId}
@@ -247,7 +265,7 @@ const CrashGame = () => {
             
             <Card className="w-full max-w-[600px] bg-secondary/30 border-primary/20">
                 <CardContent className="p-4 space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-4">
                         {/* Bet Panel 1 */}
                         <div className="bg-card p-4 rounded-lg space-y-3">
                              <div className="relative">
