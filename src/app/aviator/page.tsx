@@ -396,7 +396,7 @@ const CrashGame = () => {
             
             <div className="w-full max-w-[600px] space-y-4 mb-4">
                 <BetPanel betState={bet1} setBetState={setBet1} betIndex={1} />
-                <BetPanel betState={bet2} setBetState={set2} betIndex={2} />
+                <BetPanel betState={bet2} setBetState={setBet2} betIndex={2} />
             </div>
 
             <Card className="w-full max-w-[600px] bg-secondary/30 border-primary/20">
@@ -456,5 +456,7 @@ const CrashGame = () => {
 export default function AviatorPage() {
     return <CrashGame />;
 }
+
+    
 
     
