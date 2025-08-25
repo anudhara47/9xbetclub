@@ -519,8 +519,8 @@ export default function WinGoPage() {
                                     <span>Number</span>
                                     <span>Result</span>
                                 </div>
-                                {currentGameHistory.map(result => (
-                                    <div key={result.period} className="grid grid-cols-3 text-center text-sm items-center py-2 border-b border-border/50">
+                                {currentGameHistory.map((result, index) => (
+                                    <div key={`${result.period}-${index}`} className="grid grid-cols-3 text-center text-sm items-center py-2 border-b border-border/50">
                                         <span className="text-xs">{result.period}</span>
                                         <span className="flex justify-center items-center">
                                             <div className={`w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-xs ${getNumberColor(result.winningNumber) === 'Violet' ? 'bg-violet-500' : getNumberColor(result.winningNumber) === 'Red' ? 'bg-red-500' : 'bg-green-500'}`}>
