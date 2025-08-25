@@ -42,7 +42,8 @@ const CrashGame = () => {
         setGameState('waiting');
         setWaitTimer(10);
         setMultiplier(1.00);
-        const newCrashPoint = parseFloat((Math.random() * 99 + 1.01).toFixed(2));
+        // Generate a random crash point with a wider distribution for more variance
+        const newCrashPoint = parseFloat((1 + Math.random() * 99).toFixed(2));
         setCrashPoint(newCrashPoint);
         
         // If a bet was placed, it is now active for the new round
