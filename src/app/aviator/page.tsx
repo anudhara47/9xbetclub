@@ -17,7 +17,7 @@ const CrashGame = () => {
     const [roundId, setRoundId] = useState('');
     const [balance, setBalance] = useState(267.97);
     const [isRefreshing, setIsRefreshing] = useState(false);
-    const [history, setHistory] = useState<{ id: string, multiplier: number }[]>([]);
+    const [history, setHistory] = useState<{ id: string, multiplier: number, timestamp: number }[]>([]);
 
     const [betAmount, setBetAmount] = useState(10.00);
     const [isBetPlaced, setIsBetPlaced] = useState(false);
@@ -46,11 +46,15 @@ const CrashGame = () => {
         setMultiplier(1.00);
         const newCrashPoint = parseFloat((1 + Math.random() * 99).toFixed(2));
         setCrashPoint(newCrashPoint);
-        setCurrentBet(null);
+        if (isBetPlaced) { // if a bet was placed for the next round
+            setCurrentBet(betAmount);
+        } else {
+            setCurrentBet(null);
+        }
     };
     
     const handlePlaceBet = () => {
-        if (gameState !== 'waiting') {
+        if (gameState !== 'waiting' && gameState !== 'crashed') {
             return;
         }
         if (betAmount > balance) {
@@ -65,7 +69,7 @@ const CrashGame = () => {
     };
 
     const handleCancelBet = () => {
-        if (gameState !== 'waiting' || !isBetPlaced) {
+        if ((gameState !== 'waiting' && gameState !== 'crashed') || !isBetPlaced) {
             return;
         }
         setBalance(prev => prev + betAmount);
@@ -83,17 +87,26 @@ const CrashGame = () => {
     
     const adjustBetAmount = (operation: 'half' | 'double' | 'max') => {
         if (operation === 'half') {
-            setBetAmount(prev => Math.max(1, prev / 2));
+            setBetAmount(prev => parseFloat(Math.max(1, prev / 2).toFixed(2)));
         } else if (operation === 'double') {
-            setBetAmount(prev => Math.min(balance, prev * 2));
+            setBetAmount(prev => parseFloat(Math.min(balance, prev * 2).toFixed(2)));
         } else if (operation === 'max') {
             setBetAmount(balance);
         }
     }
 
-
-    // Initial round start
+    // Load history from localStorage on initial mount
     useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const savedHistory = localStorage.getItem('aviatorHistory');
+            if (savedHistory) {
+                const parsedHistory: { id: string, multiplier: number, timestamp: number }[] = JSON.parse(savedHistory);
+                const now = Date.now();
+                const twentyFourHours = 24 * 60 * 60 * 1000;
+                const recentHistory = parsedHistory.filter(item => now - item.timestamp < twentyFourHours);
+                setHistory(recentHistory);
+            }
+        }
         startNewRound();
     }, []);
     
@@ -138,10 +151,14 @@ const CrashGame = () => {
         }
     
         if (gameState === 'crashed') {
-            setHistory(prevHistory => [
-                { id: roundId, multiplier: multiplier },
-                ...prevHistory
-            ].slice(0, 10));
+            const newHistoryItem = { id: roundId, multiplier: multiplier, timestamp: Date.now() };
+            setHistory(prevHistory => {
+                const updatedHistory = [newHistoryItem, ...prevHistory].slice(0, 10);
+                if (typeof window !== 'undefined') {
+                    localStorage.setItem('aviatorHistory', JSON.stringify(updatedHistory));
+                }
+                return updatedHistory;
+            });
             
             setIsBetPlaced(false);
             setCurrentBet(null);
@@ -199,27 +216,26 @@ const CrashGame = () => {
     
     const betButtonText = () => {
         if (gameState === 'counting' && currentBet !== null) return `Cash Out ₹${(currentBet * multiplier).toFixed(2)}`;
+        if ((gameState === 'waiting' || gameState === 'crashed') && isBetPlaced) return 'Cancel';
         if (gameState === 'counting' && currentBet === null) return 'Waiting for next round';
-        if (isBetPlaced) return 'Cancel';
         return 'Bet';
     }
     
     const betButtonAction = () => {
         if (gameState === 'counting' && currentBet !== null) return handleCashOut;
-        if (isBetPlaced) return handleCancelBet;
+        if ((gameState === 'waiting' || gameState === 'crashed') && isBetPlaced) return handleCancelBet;
         return handlePlaceBet;
     }
 
     const getBetButtonColor = () => {
         if (gameState === 'counting' && currentBet !== null) return 'bg-orange-500 hover:bg-orange-600';
-        if (isBetPlaced) return 'bg-red-500 hover:bg-red-600';
+        if ((gameState === 'waiting' || gameState === 'crashed') && isBetPlaced) return 'bg-red-500 hover:bg-red-600';
         return 'bg-green-500 hover:bg-green-600';
     }
 
     const isBetButtonDisabled = () => {
+        if (gameState === 'counting' && currentBet === null) return true;
         if (gameState === 'counting' && currentBet === null && isBetPlaced) return true; // Waiting for round to start after betting
-        if (gameState === 'counting' && currentBet === null && !isBetPlaced) return true; // Cannot place new bet mid-round
-        if (gameState === 'crashed') return false; // Allow betting after crash for next round
         return false;
     }
 
@@ -278,10 +294,10 @@ const CrashGame = () => {
                              <div className="relative">
                                 <Input 
                                     type="number" 
-                                    value={betAmount.toFixed(2)}
+                                    value={betAmount}
                                     onChange={(e) => setBetAmount(parseFloat(e.target.value) || 0)}
                                     className="pr-12 text-lg h-12"
-                                    disabled={isBetPlaced && gameState !== 'crashed'}
+                                    disabled={isBetPlaced && gameState !== 'crashed' && gameState !== 'waiting'}
                                 />
                                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
                             </div>
