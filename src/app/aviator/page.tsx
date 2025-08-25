@@ -219,7 +219,7 @@ const CrashGame = () => {
     const isBetButtonDisabled = () => {
         if (gameState === 'counting' && currentBet === null && isBetPlaced) return true; // Waiting for round to start after betting
         if (gameState === 'counting' && currentBet === null && !isBetPlaced) return true; // Cannot place new bet mid-round
-        if (gameState === 'crashed') return true;
+        if (gameState === 'crashed') return false; // Allow betting after crash for next round
         return false;
     }
 
@@ -337,3 +337,5 @@ const CrashGame = () => {
 export default function AviatorPage() {
     return <CrashGame />;
 }
+
+    
