@@ -309,6 +309,14 @@ export default function Dashboard() {
                         </div>
 
                     </TabsContent>
+                     <TabsContent value="mini-game" className="p-4">
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                           <GameCard icon={<Plane size={48} />} title="Aviator" subtext="Crash Game" onClick={() => router.push('/aviator')} />
+                           <GameCard icon={<Puzzle size={48} />} title="CHICKEN ROAD 2" subtext="TB GAME" onClick={() => router.push('/chicken-road')}/>
+                           <GameCard icon={<Bomb size={48} />} title="Mines" subtext="TB GAME" onClick={() => router.push('/mines')}/>
+                           <GameCard icon={<Rocket size={48} />} title="Limbo" subtext="Crash Game" onClick={() => router.push('/limbo')} />
+                        </div>
+                    </TabsContent>
                 </Tabs>
             </main>
 
