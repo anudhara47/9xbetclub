@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -111,10 +112,10 @@ export function AuthForm() {
 
   return (
     <Card key={isLogin ? 'login' : 'register'} className="w-full max-w-md animate-in fade-in-0 zoom-in-95 duration-500 bg-card/90 backdrop-blur-sm border-primary/20">
-      <CardHeader className="space-y-1 text-center">
-        <CardTitle className="text-3xl font-bold font-headline text-primary">
-          9xbetclub
-        </CardTitle>
+      <CardHeader className="space-y-2 text-center">
+        <div className="flex justify-center">
+          <Image src="/logo.png" alt="9xbetclub logo" width={200} height={70} />
+        </div>
         <CardDescription>
           {isLogin ? 'Enter your credentials to access your account' : 'Enter your details to get started'}
         </CardDescription>

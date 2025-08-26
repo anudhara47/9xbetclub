@@ -14,6 +14,7 @@ import { NumberBall } from '@/components/ui/number-ball';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useBalance } from '@/hooks/use-balance';
+import Image from 'next/image';
 
 const gameModes = [
     { id: '30s', name: 'WinGo 30sec' },
@@ -347,7 +348,7 @@ export default function WinGoPage() {
                 <Button variant="ghost" size="icon" className="text-destructive" onClick={() => router.back()}>
                     <ChevronLeft className="h-6 w-6" />
                 </Button>
-                <h1 className="text-xl font-bold text-destructive">9xbetclub</h1>
+                <Image src="/logo.png" alt="9xbetclub logo" width={140} height={40} />
                 <div className="flex items-center gap-2">
                      <Button variant="ghost" size="icon" className="text-destructive">
                         <Headset className="h-6 w-6" />

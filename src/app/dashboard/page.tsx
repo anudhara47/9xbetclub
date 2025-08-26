@@ -156,7 +156,7 @@ export default function Dashboard() {
         <div className="bg-background text-foreground min-h-screen font-body">
             <header className="p-4 bg-card shadow-md">
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold text-primary">9xbetclub</h1>
+                    <Image src="/logo.png" alt="9xbetclub logo" width={140} height={40} />
                     <div className="flex items-center gap-2">
                         <Button variant="ghost" size="icon">
                             <Download className="h-5 w-5" />
