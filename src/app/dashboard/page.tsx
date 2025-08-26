@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeftRight, ChevronLeft, ChevronRight, Crown, Download, Flame, Gamepad2, Gift, Home, Clapperboard, Fish, DollarSign, User, Award, RefreshCw, Star, Trophy, BarChart2, MessageCircle, Dot, Plane, Rocket, Dices, Coins, Puzzle, Ticket } from 'lucide-react';
+import { ArrowLeftRight, ChevronLeft, ChevronRight, Crown, Download, Flame, Gamepad2, Gift, Home, Clapperboard, Fish, DollarSign, User, Award, RefreshCw, Star, Trophy, BarChart2, MessageCircle, Dot, Plane, Rocket, Dices, Coins, Puzzle, Ticket, Bomb } from 'lucide-react';
 import { useBalance } from '@/hooks/use-balance';
 
 const GameCard = ({ icon, title, subtext, onClick }: { icon: React.ReactNode, title: string, subtext: string, onClick?: () => void }) => (
@@ -221,6 +221,7 @@ export default function Dashboard() {
                            <GameCard icon={<Plane size={48} />} title="Aviator" subtext="Crash Game" onClick={() => router.push('/aviator')} />
                            <GameCard icon={<Ticket size={48} />} title="CRICKET" subtext="TB GAME" />
                            <GameCard icon={<Puzzle size={48} />} title="CHICKEN ROAD 2" subtext="TB GAME" onClick={() => router.push('/chicken-road')}/>
+                           <GameCard icon={<Bomb size={48} />} title="Mines" subtext="TB GAME" onClick={() => router.push('/mines')}/>
                         </div>
 
                         <div className="mt-8">
