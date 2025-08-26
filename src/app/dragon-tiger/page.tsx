@@ -251,9 +251,9 @@ export default function DragonTigerPage() {
                 </div>
 
                 <div className="grid grid-cols-3 gap-2">
-                    <BettingArea type="Dragon" multiplier={1.95} onBet={(amount) => handleBet('Dragon', amount)} placedBet={bets.Dragon} />
-                    <BettingArea type="Tie" multiplier={8.00} onBet={(amount) => handleBet('Tie', amount)} placedBet={bets.Tie} />
-                    <BettingArea type="Tiger" multiplier={1.95} onBet={(amount) => handleBet('Tiger', amount)} placedBet={bets.Tiger} />
+                    <BettingArea type="Dragon" multiplier={1.95} onBet={(amount) => handleBet('Dragon', amount)} placedBet={bets.Dragon} toast={toast} />
+                    <BettingArea type="Tie" multiplier={8.00} onBet={(amount) => handleBet('Tie', amount)} placedBet={bets.Tie} toast={toast} />
+                    <BettingArea type="Tiger" multiplier={1.95} onBet={(amount) => handleBet('Tiger', amount)} placedBet={bets.Tiger} toast={toast} />
                 </div>
             </main>
             
@@ -292,7 +292,7 @@ export default function DragonTigerPage() {
     );
 }
 
-const BettingArea = ({ type, multiplier, onBet, placedBet }: { type: BetType, multiplier: number, onBet: (amount: number) => void, placedBet: number }) => {
+const BettingArea = ({ type, multiplier, onBet, placedBet, toast }: { type: BetType, multiplier: number, onBet: (amount: number) => void, placedBet: number, toast: (options: { title: string, description: string }) => void }) => {
     const colors = {
         Dragon: 'bg-blue-600/50 border-blue-500 hover:bg-blue-600/70',
         Tiger: 'bg-red-600/50 border-red-500 hover:bg-red-600/70',
@@ -310,5 +310,7 @@ const BettingArea = ({ type, multiplier, onBet, placedBet }: { type: BetType, mu
         </button>
     )
 }
+
+    
 
     
