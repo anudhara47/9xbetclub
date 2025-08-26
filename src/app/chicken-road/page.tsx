@@ -4,11 +4,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from "@/hooks/use-toast";
-import { ChevronLeft, HelpCircle, Minus, Plus, Coins } from 'lucide-react';
+import { ChevronLeft, HelpCircle, Minus, Plus, Coins, Star } from 'lucide-react';
 import { useBalance } from '@/hooks/use-balance';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -109,9 +109,8 @@ export default function ChickenRoadPage() {
             return prev;
         });
     };
-
+    
     const currentMultiplier = currentLane > 0 ? multipliers[currentLane - 1] : 1;
-    const nextMultiplier = currentLane < multipliers.length ? multipliers[currentLane] : multipliers[multipliers.length-1];
     const potentialWinnings = betAmount * currentMultiplier;
 
 
@@ -130,96 +129,65 @@ export default function ChickenRoadPage() {
                 </div>
             </header>
 
-            <main className="flex-grow flex flex-col p-4">
-                <div className="flex-grow flex items-center justify-center">
-                    <div className="w-full max-w-md">
-                        <div className="relative h-[500px] bg-gray-600 rounded-t-lg overflow-hidden p-2">
-                             {/* Road Lines */}
-                            <div className="absolute inset-0 flex justify-around">
-                                <div className="w-1.5 h-full bg-yellow-400/30 dashed-line"></div>
-                                <div className="w-1.5 h-full bg-yellow-400/30 dashed-line"></div>
-                                <div className="w-1.5 h-full bg-yellow-400/30 dashed-line"></div>
+            <main className="flex-grow flex flex-col items-center justify-center p-4">
+                 <Card className="w-full max-w-md bg-gray-900/80 backdrop-blur-sm border-yellow-400 border-2 shadow-lg">
+                    <CardHeader>
+                        <CardTitle className="text-center text-yellow-400">Multiplier Progression</CardTitle>
+                    </CardHeader>
+                    <CardContent className="grid grid-cols-2 gap-x-8 gap-y-2 text-center">
+                        {multipliers.map((multiplier, index) => (
+                             <div key={index} className="flex items-center justify-between p-2 bg-gray-800/50 rounded-lg">
+                                <span className="font-semibold text-gray-400">Level {index + 1}</span>
+                                <span className="font-bold text-lg text-white">{multiplier}x</span>
                             </div>
-                            
-                            {/* Lanes */}
-                            <div className="relative flex flex-col-reverse h-full">
-                                {lanes.slice(0,10).map((lane, laneIndex) => (
-                                    <div key={laneIndex} className="flex-1 flex justify-around items-center">
-                                        {laneIndex === currentLane && gameState === 'playing' && <ChickenIcon />}
-                                        {lane.map((spot, spotIndex) => (
-                                            <div 
-                                                key={spotIndex} 
-                                                className={`w-16 h-12 flex items-center justify-center rounded-md ${currentLane > laneIndex ? 'bg-green-500/30' : 'bg-black/20'}`}
-                                                onClick={() => handleSelectSpot(laneIndex, spotIndex)}
-                                            >
-                                                {gameState === 'lost' && spot === 1 && <CarIcon/>}
-                                                {currentLane > laneIndex && selectedPath[laneIndex] === spotIndex && <span className="text-yellow-300 font-bold">₹{ (betAmount*multipliers[laneIndex]).toFixed(2) }</span> }
-                                            </div>
-                                        ))}
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="bg-gray-700 p-2 text-center text-sm">
-                            {gameState === 'playing' ? (
-                                `Current Multiplier: ${currentMultiplier}x | Next: ${nextMultiplier}x`
-                            ) : (
-                                "Place your bet to start"
-                            )}
-                        </div>
-                    </div>
-                </div>
-
-                <Card className="bg-gray-900/80 backdrop-blur-sm border-t-2 border-yellow-400 mt-4">
-                    <CardContent className="p-4 space-y-4">
-                        <div className="flex items-center gap-2">
-                            <Button size="icon" variant="secondary" onClick={() => adjustBet('subtract')} disabled={gameState === 'playing'}><Minus/></Button>
-                            <Input 
-                                type="number" 
-                                value={betAmount} 
-                                onChange={e => setBetAmount(Number(e.target.value))}
-                                className="flex-grow text-center text-lg h-12 bg-gray-800 border-gray-700"
-                                disabled={gameState === 'playing'}
-                            />
-                            <Button size="icon" variant="secondary" onClick={() => adjustBet('add')} disabled={gameState === 'playing'}><Plus/></Button>
-                            <Button variant="secondary" onClick={() => adjustBet('half')} disabled={gameState === 'playing'}>x0.5</Button>
-                            <Button variant="secondary" onClick={() => adjustBet('double')} disabled={gameState === 'playing'}>x2.0</Button>
-                             <Button size="icon" variant="secondary" disabled={gameState === 'playing'}><Coins/></Button>
-                        </div>
-                        
-                        <div className="flex items-center gap-4">
-                            <Label>Difficulty</Label>
-                            <Select value={difficulty} onValueChange={(v) => setDifficulty(v as Difficulty)} disabled={gameState === 'playing'}>
-                                <SelectTrigger className="bg-gray-800 border-gray-700">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Easy">Easy ({difficultySettings['Easy'].lanes - difficultySettings['Easy'].cars} safe)</SelectItem>
-                                    <SelectItem value="Medium">Medium ({difficultySettings['Medium'].lanes - difficultySettings['Medium'].cars} safe)</SelectItem>
-                                    <SelectItem value="Hard">Hard ({difficultySettings['Hard'].lanes - difficultySettings['Hard'].cars} safe)</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        {gameState === 'betting' || gameState === 'lost' ? (
-                            <Button className="w-full h-14 text-lg font-bold bg-green-500 hover:bg-green-600 text-white" onClick={startGame}>
-                                Play
-                            </Button>
-                        ) : (
-                            <Button className="w-full h-14 text-lg font-bold bg-yellow-500 hover:bg-yellow-600 text-black" onClick={cashOut}>
-                                Cashout ₹{potentialWinnings.toFixed(2)}
-                            </Button>
-                        )}
+                        ))}
                     </CardContent>
                 </Card>
             </main>
-             <style jsx>{`
-                .dashed-line {
-                    background-image: linear-gradient(to bottom, #fde047 50%, transparent 50%);
-                    background-size: 100% 20px;
-                }
-            `}</style>
+            
+            <div className="sticky bottom-0 p-4 bg-gray-900/80 backdrop-blur-sm border-t-2 border-yellow-400">
+                <div className="space-y-4">
+                    <div className="flex items-center gap-2">
+                        <Button size="icon" variant="secondary" onClick={() => adjustBet('subtract')} disabled={gameState === 'playing'}><Minus/></Button>
+                        <Input 
+                            type="number" 
+                            value={betAmount} 
+                            onChange={e => setBetAmount(Number(e.target.value))}
+                            className="flex-grow text-center text-lg h-12 bg-gray-800 border-gray-700"
+                            disabled={gameState === 'playing'}
+                        />
+                        <Button size="icon" variant="secondary" onClick={() => adjustBet('add')} disabled={gameState === 'playing'}><Plus/></Button>
+                        <Button variant="secondary" onClick={() => adjustBet('half')} disabled={gameState === 'playing'}>x0.5</Button>
+                        <Button variant="secondary" onClick={() => adjustBet('double')} disabled={gameState === 'playing'}>x2.0</Button>
+                         <Button size="icon" variant="secondary" disabled={gameState === 'playing'}><Coins/></Button>
+                    </div>
+                    
+                    <div className="flex items-center gap-4">
+                        <Label>Difficulty</Label>
+                        <Select value={difficulty} onValueChange={(v) => setDifficulty(v as Difficulty)} disabled={gameState === 'playing'}>
+                            <SelectTrigger className="bg-gray-800 border-gray-700">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Easy">Easy ({difficultySettings['Easy'].lanes - difficultySettings['Easy'].cars} safe)</SelectItem>
+                                <SelectItem value="Medium">Medium ({difficultySettings['Medium'].lanes - difficultySettings['Medium'].cars} safe)</SelectItem>
+                                <SelectItem value="Hard">Hard ({difficultySettings['Hard'].lanes - difficultySettings['Hard'].cars} safe)</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    {gameState === 'betting' || gameState === 'lost' ? (
+                        <Button className="w-full h-14 text-lg font-bold bg-green-500 hover:bg-green-600 text-white" onClick={startGame}>
+                            Play
+                        </Button>
+                    ) : (
+                        <Button className="w-full h-14 text-lg font-bold bg-yellow-500 hover:bg-yellow-600 text-black" onClick={cashOut}>
+                            Cashout ₹{potentialWinnings.toFixed(2)}
+                        </Button>
+                    )}
+                </div>
+            </div>
         </div>
     );
 }
+
