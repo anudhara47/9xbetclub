@@ -220,7 +220,7 @@ export default function Dashboard() {
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                            <GameCard icon={<Plane size={48} />} title="Aviator" subtext="Crash Game" onClick={() => router.push('/aviator')} />
                            <GameCard icon={<Ticket size={48} />} title="CRICKET" subtext="TB GAME" />
-                           <GameCard icon={<Puzzle size={48} />} title="CHICKEN ROAD 2" subtext="TB GAME" />
+                           <GameCard icon={<Puzzle size={48} />} title="CHICKEN ROAD 2" subtext="TB GAME" onClick={() => router.push('/chicken-road')}/>
                         </div>
 
                         <div className="mt-8">
