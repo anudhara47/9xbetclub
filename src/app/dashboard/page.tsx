@@ -317,6 +317,11 @@ export default function Dashboard() {
                            <GameCard icon={<Rocket size={48} />} title="Limbo" subtext="Crash Game" onClick={() => router.push('/limbo')} />
                         </div>
                     </TabsContent>
+                     <TabsContent value="card" className="p-4">
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                           <GameCard icon={<Ticket size={48} />} title="Dragon Tiger" subtext="Card Game" onClick={() => router.push('/dragon-tiger')} />
+                        </div>
+                    </TabsContent>
                 </Tabs>
             </main>
 
@@ -353,3 +358,5 @@ export default function Dashboard() {
         </div>
     );
 }
+
+    
