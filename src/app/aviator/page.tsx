@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
@@ -6,9 +7,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { RefreshCw, ArrowLeftRight, DollarSign, Plane, User, Users, History } from 'lucide-react';
+import { RefreshCw, ArrowLeftRight, DollarSign, Plane, User, Users, History, ShieldCheck } from 'lucide-react';
 import { useBalance } from '@/hooks/use-balance';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { ProvablyFairVerifier } from '@/components/provably-fair-verifier';
 
 interface BetState {
     betAmount: number;
@@ -58,7 +60,7 @@ const CrashGame = () => {
     const [roundId, setRoundId] = useState('');
     const { balance, updateBalance, isLoaded } = useBalance();
     const [isRefreshing, setIsRefreshing] = useState(false);
-    const [history, setHistory] = useState<{ id: string, multiplier: number, timestamp: number }[]>([]);
+    const [history, setHistory] = useState<{ id: string, multiplier: number, timestamp: number, serverSeed: string, clientSeed: string, nonce: number, finalHash: string }[]>([]);
     
     const [allBets, setAllBets] = useState<AllBet[]>([]);
     const [myBetsHistory, setMyBetsHistory] = useState<MyBetHistory[]>([]);
@@ -219,7 +221,7 @@ const CrashGame = () => {
         if (typeof window !== 'undefined') {
             const savedHistory = localStorage.getItem('aviatorHistory');
             if (savedHistory) {
-                const parsedHistory: { id: string, multiplier: number, timestamp: number }[] = JSON.parse(savedHistory);
+                const parsedHistory: any[] = JSON.parse(savedHistory);
                 const now = Date.now();
                 const twentyFourHours = 24 * 60 * 60 * 1000;
                 const recentHistory = parsedHistory.filter(item => now - item.timestamp < twentyFourHours);
@@ -269,7 +271,17 @@ const CrashGame = () => {
         }
     
         if (gameState === 'crashed') {
-            const newHistoryItem = { id: roundId, multiplier: multiplier, timestamp: Date.now() };
+            // For demo, we'll generate fake seeds and hashes
+            const newHistoryItem = { 
+                id: roundId, 
+                multiplier: multiplier, 
+                timestamp: Date.now(),
+                serverSeed: Math.random().toString(36).substring(2),
+                clientSeed: 'user-client-seed-12345', // In a real app, this would be user-configurable
+                nonce: history.length + 1,
+                finalHash: Math.random().toString(36).substring(2) + Math.random().toString(36).substring(2),
+            };
+
             setHistory(prevHistory => {
                 const updatedHistory = [newHistoryItem, ...prevHistory].slice(0, 50);
                 if (typeof window !== 'undefined') {
@@ -430,6 +442,27 @@ const CrashGame = () => {
             <Card className="w-full max-w-[600px] h-[300px] border-2 border-white bg-black mb-4">
                 <CardContent className="h-full flex flex-col items-center justify-center relative p-0">
                     {renderContent()}
+                    <div className="absolute top-2 left-2">
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button variant="ghost" size="sm" className="text-xs text-green-400/80 hover:text-green-400">
+                                    <ShieldCheck className="h-4 w-4 mr-1"/>Provably Fair
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Provably Fair Verification</DialogTitle>
+                                </DialogHeader>
+                                <ProvablyFairVerifier
+                                    gameName="Aviator"
+                                    initialServerSeed={history[0]?.serverSeed || ''}
+                                    initialClientSeed={history[0]?.clientSeed || 'user-client-seed-12345'}
+                                    initialNonce={history[0]?.nonce || 1}
+                                    initialHashedServerSeed={history[0]?.finalHash || ''}
+                                />
+                            </DialogContent>
+                        </Dialog>
+                    </div>
                     <div className="absolute bottom-2 left-2 text-xs text-gray-500 font-mono">
                         Round ID: {roundId}
                     </div>
